@@ -6,15 +6,15 @@
 <title>Quizan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;
---a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463}
+:root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;--a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463}
 @media (prefers-color-scheme:dark){:root{--bg:#14122b;--ink:#f1efff;--card:#201d42;--line:#3a366b;--accent:#8a73ff;--mut:#a9a5d6}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;line-height:1.45}
 main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
 h1,h2,h3{font-weight:800;margin:0 0 .4em;line-height:1.1}
-.logo{font-size:2.6rem;letter-spacing:-.04em;cursor:pointer}
+.logo{font-size:2.6rem;letter-spacing:-.04em;cursor:pointer;font-weight:800}
 .logo i{font-style:normal;color:var(--accent)}
 .sub{color:var(--mut);margin:0 0 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -29,25 +29,33 @@ label.small{font-size:.85rem;color:var(--mut)}
 .opt{display:flex;gap:8px;align-items:center;margin-top:8px}
 .opt input[type=radio]{width:22px;height:22px;accent-color:var(--a3)}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
-/* play */
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 18px}
 .bar div{height:100%;background:var(--accent);transition:width .1s linear}
 .q{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin:20px 0 26px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ans{min-height:96px;font-size:1.15rem;color:#fff;text-align:left;display:flex;gap:10px;align-items:center;border-radius:14px}
 .ans b{font-size:1.6rem}
-.ans:disabled{opacity:.45;cursor:default}
+.ans:disabled{opacity:.4;cursor:default}
 .ans.right{opacity:1;outline:4px solid var(--ink)}
 .c0{background:var(--a0)}.c1{background:var(--a1)}.c2{background:var(--a2);color:#1d1b3a}.c3{background:var(--a3)}
 .score{font-size:4rem;font-weight:800;text-align:center;letter-spacing:-.03em}
 .center{text-align:center}
 .fb{font-size:1.4rem;font-weight:800;text-align:center;margin:16px 0}
+.pin{font-size:clamp(3rem,16vw,6rem);font-weight:800;letter-spacing:.08em;text-align:center;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-weight:700}
+.lb{display:flex;justify-content:space-between;padding:10px 14px;border-radius:10px;background:var(--bg);margin-bottom:8px;font-weight:700}
+.podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:20px 0}
+.podium div{flex:1;max-width:160px;text-align:center;border-radius:12px 12px 0 0;padding:10px 6px;color:#fff;font-weight:800;background:var(--accent)}
+.podium small{display:block;font-weight:500}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
+var SB_URL="https://eeyovtpegtqidepoefza.supabase.co";
+var SB_KEY="sb_publishable_Lfl9JQwu4vqF3pWsKCtE5Q_B7l9MMOb";
 var SHAPES=["▲","◆","●","■"];
 var SAMPLE={id:"sample",title:"Sample: Space Quiz",questions:[
 {q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Mars","Earth"],c:1,t:15},
@@ -58,18 +66,19 @@ try{quizzes=JSON.parse(localStorage.getItem("quizan.quizzes")||"null")||[SAMPLE]
 function save(){try{localStorage.setItem("quizan.quizzes",JSON.stringify(quizzes))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var app=document.getElementById("app");
-var draft=null,game=null,timer=null;
-
+var draft=null,game=null,timer=null,sb=null,ch=null,H=null,P=null,ME=Math.random().toString(36).slice(2,10);
 function header(){return '<div class="logo" onclick="home()">Quiz<i>an</i></div>'}
+function leave(){clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null}
 
+/* ---------- home & builder ---------- */
 function home(){
-  clearInterval(timer);
-  var h=header()+'<p class="sub">Make a quiz. Play it. Soon: host it live for a whole class.</p>';
-  h+='<div class="row" style="margin-bottom:16px"><button onclick="newQuiz()">Create a quiz</button></div>';
+  leave();
+  var h=header()+'<p class="sub">Make a quiz. Host it live. Everyone joins from their phone.</p>';
+  h+='<div class="row" style="margin-bottom:16px"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
   if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
   quizzes.forEach(function(z,i){
     h+='<div class="card row"><div class="grow"><h3>'+esc(z.title)+'</h3><span class="sub" style="margin:0">'+z.questions.length+' questions</span></div>'+
-    '<button onclick="play('+i+')">Play</button><button class="ghost" onclick="edit('+i+')">Edit</button><button class="danger" onclick="del('+i+')">Delete</button></div>';
+    '<button onclick="hostLive('+i+')">Host live</button><button class="ghost" onclick="play('+i+')">Solo</button><button class="ghost" onclick="edit('+i+')">Edit</button><button class="danger" onclick="del('+i+')">Delete</button></div>';
   });
   app.innerHTML=h;
 }
@@ -77,7 +86,6 @@ function del(i){if(confirm("Delete this quiz?")){quizzes.splice(i,1);save();home
 function blankQ(){return {q:"",o:["","","",""],c:0,t:20}}
 function newQuiz(){draft={idx:-1,title:"",questions:[blankQ()]};builder()}
 function edit(i){draft=JSON.parse(JSON.stringify(quizzes[i]));draft.idx=i;builder()}
-
 function sync(){
   var t=document.getElementById("title");if(t)draft.title=t.value;
   draft.questions.forEach(function(q,i){
@@ -116,21 +124,15 @@ function saveQuiz(){
   save();home();
 }
 
-/* play */
-function play(i){
-  var z=quizzes[i];
-  if(!z.questions.length)return;
-  game={z:z,n:0,score:0,correct:0};
-  question();
-}
+/* ---------- solo play ---------- */
+function play(i){game={z:quizzes[i],n:0,score:0,correct:0};question()}
 function question(){
   var q=game.z.questions[game.n];
   game.start=Date.now();game.locked=false;game.total=q.t*1000;
   var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(game.n+1)+' of '+game.z.questions.length+'</span><b>'+game.score+' pts</b></div>'+
   '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<button class="ans c'+k+'" id="a'+k+'" onclick="answer('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
-  h+='</div><div id="fb"></div>';
-  app.innerHTML=h;
+  app.innerHTML=h+'</div><div id="fb"></div>';
   clearInterval(timer);
   timer=setInterval(function(){
     var left=game.total-(Date.now()-game.start);
@@ -145,15 +147,139 @@ function answer(k){
   game.score+=pts;if(ok)game.correct++;
   for(var j=0;j<4;j++){var b=document.getElementById("a"+j);b.disabled=true;if(j===q.c)b.classList.add("right")}
   var last=game.n===game.z.questions.length-1;
-  document.getElementById("fb").innerHTML='<div class="fb">'+(ok?"Correct! +"+pts:(k<0?"Time’s up!":"Not quite."))+'</div><div class="center"><button onclick="next()">'+(last?"See results":"Next question")+'</button></div>';
+  document.getElementById("fb").innerHTML='<div class="fb">'+(ok?"Correct! +"+pts:(k<0?"Time’s up!":"Not quite."))+'</div><div class="center"><button onclick="nextSolo()">'+(last?"See results":"Next question")+'</button></div>';
 }
-function next(){game.n++;if(game.n>=game.z.questions.length)finish();else question()}
-function finish(){
+function nextSolo(){game.n++;if(game.n>=game.z.questions.length)finishSolo();else question()}
+function finishSolo(){
   var pct=Math.round(game.correct/game.z.questions.length*100);
   app.innerHTML=header()+'<div class="card center"><h2>'+esc(game.z.title)+'</h2><p class="sub">Final score</p><div class="score">'+game.score+'</div>'+
   '<p>'+game.correct+' of '+game.z.questions.length+' correct ('+pct+'%)</p><div class="row" style="justify-content:center"><button onclick="play('+quizzes.indexOf(game.z)+')">Play again</button><button class="ghost" onclick="home()">Back to quizzes</button></div></div>';
 }
-home();
+
+/* ---------- live: shared ---------- */
+function connect(pin,role,name){
+  if(!window.supabase){alert("Could not load the live-game library. Check your internet connection.");return false}
+  if(!sb)sb=supabase.createClient(SB_URL,SB_KEY);
+  ch=sb.channel("quizan-"+pin,{config:{broadcast:{self:false},presence:{key:ME}}});
+  ch.on("broadcast",{event:"g"},function(m){role==="host"?hostMsg(m.payload):playerMsg(m.payload)});
+  ch.on("presence",{event:"sync"},function(){
+    var st=ch.presenceState(),pl=[],hs=false;
+    for(var k in st){var m=st[k][0];if(m.role==="host")hs=true;else pl.push({id:k,name:m.name})}
+    if(role==="host")hostSync(pl);else playerSync(hs);
+  });
+  ch.subscribe(function(s){if(s==="SUBSCRIBED")ch.track({role:role,name:name||"host"})});
+  return true;
+}
+function send(p){if(ch)ch.send({type:"broadcast",event:"g",payload:p})}
+function rank(list){return list.sort(function(a,b){return b.s-a.s})}
+
+/* ---------- live: host ---------- */
+function hostLive(i){
+  var pin=String(Math.floor(100000+Math.random()*900000));
+  leave();
+  H={z:quizzes[i],pin:pin,n:-1,scores:{},players:[],ans:{},open:false};
+  if(!connect(pin,"host"))return;
+  var url=location.origin+location.pathname+"?pin="+pin;
+  app.innerHTML=header()+'<div class="card center"><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
+  '<p class="sub small">Or open <b>'+esc(url)+'</b></p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
+  '<div class="row" style="justify-content:center;margin-top:16px"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div>';
+}
+function hostSync(pl){
+  H.players=pl;
+  var c=document.getElementById("cnt");
+  if(c&&H.n<0){c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
+}
+function hostNext(){
+  H.n++;
+  if(H.n>=H.z.questions.length)return hostEnd();
+  var q=H.z.questions[H.n];
+  H.ans={};H.open=true;H.start=Date.now();H.total=q.t*1000;
+  send({t:"q",q:q.q,o:q.o,s:q.t});
+  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(H.n+1)+' of '+H.z.questions.length+'</span><b><span id="ac">0</span>/'+H.players.length+' answered</b></div>'+
+  '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
+  q.o.forEach(function(o,k){h+='<div class="ans c'+k+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'</div>'});
+  app.innerHTML=h+'</div>';
+  clearInterval(timer);
+  timer=setInterval(function(){
+    var left=H.total-(Date.now()-H.start);
+    document.getElementById("fill").style.width=Math.max(0,left/H.total*100)+"%";
+    if(left<=0||Object.keys(H.ans).length>=H.players.length)hostReveal();
+  },100);
+}
+function hostMsg(p){
+  if(p.t!=="a"||!H.open||H.ans[p.id]!==undefined)return;
+  var q=H.z.questions[H.n],ms=Math.max(0,Math.min(+p.ms||0,H.total));
+  var pts=p.k===q.c?Math.round(1000*(1-(ms/H.total)/2)):0;
+  H.ans[p.id]=pts;H.scores[p.id]=(H.scores[p.id]||0)+pts;
+  var a=document.getElementById("ac");if(a)a.textContent=Object.keys(H.ans).length;
+}
+function standings(){
+  var list=rank(H.players.map(function(p){return {id:p.id,name:p.name,s:H.scores[p.id]||0}})),res={};
+  list.forEach(function(p,i){res[p.id]=[H.ans[p.id]||0,p.s,i+1]});
+  return {list:list,res:res};
+}
+function lbHtml(list,n){return list.slice(0,n).map(function(p,i){return '<div class="lb"><span>'+(i+1)+'. '+esc(p.name)+'</span><span>'+p.s+'</span></div>'}).join("")}
+function hostReveal(){
+  if(!H.open)return;H.open=false;clearInterval(timer);
+  var q=H.z.questions[H.n],st=standings(),last=H.n===H.z.questions.length-1;
+  send({t:"r",c:q.c,res:st.res});
+  var h=header()+'<h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
+  q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'</div>'});
+  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><button onclick="hostNext()">'+(last?"Show podium":"Next question")+'</button></div>';
+}
+function hostEnd(){
+  var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[150,190,120];
+  send({t:"e",res:st.res});
+  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
+  app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="home()">Back to quizzes</button></div>';
+}
+
+/* ---------- live: player ---------- */
+function joinScreen(){
+  leave();
+  var pin=new URLSearchParams(location.search).get("pin")||"";
+  app.innerHTML=header()+'<div class="card"><h2>Join a game</h2><label class="small" for="jp">Game PIN</label><input type="text" id="jp" inputmode="numeric" maxlength="6" value="'+esc(pin)+'">'+
+  '<div style="height:10px"></div><label class="small" for="jn">Your nickname</label><input type="text" id="jn" maxlength="15">'+
+  '<div class="row" style="margin-top:14px"><button onclick="doJoin()">Join</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+}
+function doJoin(){
+  var pin=document.getElementById("jp").value.trim(),name=document.getElementById("jn").value.trim();
+  if(!/^\d{6}$/.test(pin)||!name){document.getElementById("err").textContent="Enter the 6-digit PIN and a nickname.";return}
+  leave();P={name:name,hostSeen:false,joined:false};
+  if(!connect(pin,"player",name))return;
+  app.innerHTML=header()+'<div class="card center"><h2>Connecting…</h2></div>';
+  setTimeout(function(){if(P&&!P.hostSeen){leave();joinScreen();document.getElementById("err").textContent="No game found with that PIN. Check the number and try again."}},3500);
+}
+function playerSync(hs){
+  if(!P)return;
+  if(hs&&!P.hostSeen){P.hostSeen=true;P.joined=true;wait("You’re in, "+esc(P.name)+"!","Watch the host screen. The game starts soon.")}
+  else if(!hs&&P.hostSeen){wait("The host left the game.","Return to the home screen to join another game.")}
+}
+function wait(t,s){app.innerHTML=header()+'<div class="card center"><h2>'+t+'</h2><p class="sub">'+s+'</p><button class="ghost" onclick="home()">Leave game</button></div>'}
+function playerMsg(p){
+  if(!P)return;
+  if(p.t==="q"){
+    P.start=Date.now();P.locked=false;
+    var h=header()+'<p class="sub center">Pick your answer</p><div class="grid">';
+    p.o.forEach(function(o,k){h+='<button class="ans c'+k+'" onclick="pAns('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
+    app.innerHTML=h+'</div>';
+  }else if(p.t==="r"){
+    var r=p.res[ME];
+    if(!r){wait("Next question coming up","You joined during a question.");return}
+    var ok=r[0]>0;
+    app.innerHTML=header()+'<div class="card center"><div class="fb" style="color:'+(ok?'var(--a3)':'var(--a0)')+'">'+(ok?"Correct! +"+r[0]:"Not this time")+'</div><p>Score: <b>'+r[1]+'</b></p><p class="sub">You’re in place #'+r[2]+'</p></div>';
+  }else if(p.t==="e"){
+    var f=p.res[ME]||[0,0,"-"];
+    app.innerHTML=header()+'<div class="card center"><h2>Game over</h2><div class="score">#'+f[2]+'</div><p>Final score: <b>'+f[1]+'</b></p><button onclick="home()">Done</button></div>';
+  }
+}
+function pAns(k){
+  if(P.locked)return;P.locked=true;
+  send({t:"a",id:ME,k:k,ms:Date.now()-P.start});
+  app.innerHTML=header()+'<div class="card center"><h2>Answer locked in</h2><p class="sub">Waiting for the others…</p></div>';
+}
+
+if(new URLSearchParams(location.search).get("pin"))joinScreen();else home();
 </script>
 </body>
 </html>
