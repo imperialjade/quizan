@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14122b;--ink:#f1efff;--card:#201d42;--line:#3a366b;--accent:#8a73ff;--mut:#a9a5d6}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font,"Bricolage Grotesque",system-ui,sans-serif);font-weight:500;line-height:1.45}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 16px 60px}
 h1,h2,h3{font-weight:800;margin:0 0 .4em;line-height:1.1}
 .logo{font-size:2.6rem;letter-spacing:-.04em;cursor:pointer;font-weight:800}
 .logo i{font-style:normal;color:var(--accent)}
@@ -74,10 +74,16 @@ button.off{opacity:.4;text-decoration:line-through}
 .th{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:8px 2px;font-size:1.6rem;line-height:1.2}
 .th small{display:block;font-size:.72rem;font-weight:700}
 .th.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
+#bg.on{opacity:.16}
+#pcredit{display:none;position:fixed;right:8px;bottom:calc(var(--cb,0px) + 8px);max-width:62vw;padding:3px 10px;font-size:.7rem;line-height:1.3;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;z-index:6}
+#pcredit a{color:var(--accent)}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div id="bg"></div>
+<div id="pcredit"></div>
 <main id="app"></main>
 <script>
 var SB_URL="https://eeyovtpegtqidepoefza.supabase.co";
@@ -115,7 +121,7 @@ function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
 function header(){return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
-function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun")}
+function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
 var THEMES={
@@ -136,22 +142,61 @@ function patt(em){
   em.forEach(function(e,i){t+='<text x="'+pos[i][0]+'" y="'+pos[i][1]+'">'+e+'</text>'});
   return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="170" height="170"><g opacity=".13" font-size="30">'+t+'</g></svg>')+'")';
 }
-function applyTheme(id){
+var CURT=THEMES.fun,BGNOW=null,UNSPLASH_KEY="iJMNzmKxYTPxo2w2KyoD1kuB6IPhNyLHn1IPU-q6yIg";
+var TQ={fun:"colorful celebration confetti",corporate:"minimal modern office",food:"delicious food",science:"science laboratory",world:"world landscape travel",ocean:"ocean underwater",space:"galaxy stars night sky",culture:"cultural festival tradition"};
+function applyTheme(id,bg){
   var T=THEMES[id]||THEMES.fun,b=document.body;
   TV.forEach(function(k){b.style.removeProperty(k)});
   for(var k in T.v)b.style.setProperty(k,T.v[k]);
-  b.style.backgroundImage=patt(T.e);b.style.backgroundSize=T.e.length?"170px 170px":"auto";
+  CURT=T;applyBg(bg||null);
 }
+function applyBg(bg){
+  var el=document.getElementById("bg"),pc=document.getElementById("pcredit"),b=document.body;
+  if(bg&&BGNOW&&BGNOW.u===bg.u)return;
+  BGNOW=bg;
+  if(!bg){el.classList.remove("on");pc.style.display="none";b.style.backgroundImage=patt(CURT.e);b.style.backgroundSize=CURT.e.length?"170px 170px":"auto";return}
+  b.style.backgroundImage=patt(CURT.e);b.style.backgroundSize=CURT.e.length?"170px 170px":"auto";
+  var im=new Image();
+  im.onload=function(){
+    if(BGNOW!==bg)return;
+    el.style.backgroundImage='url("'+bg.u+'")';el.classList.add("on");b.style.backgroundImage="none";
+    var u="?utm_source=Quizan&utm_medium=referral";
+    pc.innerHTML='Photo by <a href="'+bg.l+u+'" target="_blank" rel="noopener">'+esc(bg.n)+'</a> on <a href="https://unsplash.com/'+u+'" target="_blank" rel="noopener">Unsplash</a>';
+    pc.style.display="block";
+  };
+  im.src=bg.u;
+}
+function validBg(b){
+  if(!b||typeof b.u!=="string"||!/^https:\/\/images\.unsplash\.com\/[A-Za-z0-9_\-.\/?=&%+]+$/.test(b.u))return null;
+  var l=(typeof b.l==="string"&&/^https:\/\/unsplash\.com\/@[A-Za-z0-9_.\-]+$/.test(b.l))?b.l:"https://unsplash.com";
+  return {u:b.u,n:String(b.n||"Unknown").slice(0,60),l:l};
+}
+async function fetchBg(id){
+  if(!UNSPLASH_KEY||!H)return;
+  if(H.bgs[id]){setBg(id,H.bgs[id]);return}
+  try{
+    var hd={headers:{Authorization:"Client-ID "+UNSPLASH_KEY}};
+    var r=await fetch("https://api.unsplash.com/photos/random?orientation=landscape&content_filter=high&query="+encodeURIComponent(TQ[id]||"nature"),hd);
+    if(!r.ok)return;
+    var d=await r.json();
+    var bg=validBg({u:d.urls&&d.urls.raw?d.urls.raw+"&w=1200&q=50&auto=format&fit=max":"",n:d.user&&d.user.name,l:d.user&&d.user.links&&d.user.links.html});
+    if(!bg||!H)return;
+    H.bgs[id]=bg;
+    if(d.links&&d.links.download_location)fetch(d.links.download_location,hd).catch(function(){});
+    setBg(id,bg);
+  }catch(e){}
+}
+function setBg(id,bg){if(!H||H.theme!==id)return;H.bg=bg;applyBg(bg);sendTheme()}
 function validTheme(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(THEMES,id)?id:"fun"}
 function lastTheme(){try{return validTheme(localStorage.getItem("quizan.theme"))}catch(e){return "fun"}}
-function sendTheme(){if(H)send({t:"th",id:H.theme})}
+function sendTheme(){if(H)send({t:"th",id:H.theme,bg:H.bg||null})}
 function themeCard(){
   return '<div class="card center"><h3>Theme</h3><div class="themes">'+TORDER.map(function(id,i){return '<button type="button" class="th'+(id===H.theme?' sel':'')+'" onclick="pickTheme('+i+')">'+THEMES[id].i+'<small>'+THEMES[id].n+'</small></button>'}).join("")+'</div><p class="small" style="color:var(--mut);margin:10px 0 0">Everyone in the game sees the theme you pick.</p></div>';
 }
 function pickTheme(i){
-  var id=TORDER[i];H.theme=id;
+  var id=TORDER[i];H.theme=id;H.bg=null;
   try{localStorage.setItem("quizan.theme",id)}catch(e){}
-  applyTheme(id);sendTheme();
+  applyTheme(id,null);sendTheme();fetchBg(id);
   document.querySelectorAll(".th").forEach(function(b,j){b.classList.toggle("sel",j===i)});
 }
 
@@ -190,6 +235,7 @@ function showCredit(){
   if(!d){d=document.createElement("div");d.id="credit";document.body.appendChild(d)}
   if(TRK&&!muteMusic&&(H||P)){d.style.display="block";d.innerHTML="♪ "+esc(TRK.title)+" by "+esc(TRK.artist)+" on "+(TRK.link?'<a href="https://audius.co'+esc(TRK.link)+'" target="_blank" rel="noopener">Audius</a>':"Audius")}
   else d.style.display="none";
+  document.documentElement.style.setProperty("--cb",(d.style.display==="block"?d.offsetHeight+8:0)+"px");
 }
 function validTrack(t){
   if(!t||!/^[A-Za-z0-9]+$/.test(t.id||""))return null;
@@ -398,8 +444,8 @@ function rank(list){return list.sort(function(a,b){return b.s-a.s})}
 function hostLive(i){
   var pin=String(Math.floor(100000+Math.random()*900000));
   leave();unlockAudio();musicStart();
-  H={z:quizzes[i],pin:pin,n:-1,scores:{},players:[],ans:{},open:false,theme:lastTheme()};
-  applyTheme(H.theme);
+  H={z:quizzes[i],pin:pin,n:-1,scores:{},players:[],ans:{},open:false,theme:lastTheme(),bgs:{},bg:null};
+  applyTheme(H.theme,null);fetchBg(H.theme);
   if(!connect(pin,"host"))return;
   var url=location.origin+location.pathname+"?pin="+pin;
   app.innerHTML=header()+'<div class="card center"><h2>'+esc(H.z.title)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
@@ -516,7 +562,7 @@ function playerSync(hs){
 function wait(t,s){app.innerHTML=header()+'<div class="card center"><h2>'+t+'</h2><p class="sub">'+s+'</p><button class="ghost" onclick="home()">Leave game</button></div>'}
 function playerMsg(p){
   if(!P)return;
-  if(p.t==="th"){applyTheme(validTheme(p.id));return}
+  if(p.t==="th"){applyTheme(validTheme(p.id),validBg(p.bg));return}
   if(p.t==="m"){setTrack(validTrack(p.tr));return}
   if(p.t==="w"){app.innerHTML=header()+'<div class="card center"><p class="sub">Question '+p.n+'</p><div class="big">Get ready</div></div>'}
   else if(p.t==="q"){
