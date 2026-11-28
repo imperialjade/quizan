@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-:root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;--a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463}
+:root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;--a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463;--a4:#8b3fd9}
 @media (prefers-color-scheme:dark){:root{--bg:#14122b;--ink:#f1efff;--card:#201d42;--line:#3a366b;--accent:#8a73ff;--mut:#a9a5d6}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;line-height:1.45}
@@ -38,7 +38,7 @@ label.small{font-size:.85rem;color:var(--mut)}
 .ans b{font-size:1.6rem}
 .ans:disabled{opacity:.4;cursor:default}
 .ans.right{opacity:1;outline:4px solid var(--ink)}
-.c0{background:var(--a0)}.c1{background:var(--a1)}.c2{background:var(--a2);color:#1d1b3a}.c3{background:var(--a3)}
+.c0{background:var(--a0)}.c1{background:var(--a1)}.c2{background:var(--a2);color:#1d1b3a}.c3{background:var(--a3)}.c4{background:var(--a4)}
 .score{font-size:4rem;font-weight:800;text-align:center;letter-spacing:-.03em}
 .center{text-align:center}
 .fb{font-size:1.4rem;font-weight:800;text-align:center;margin:16px 0}
@@ -59,6 +59,15 @@ label.small{font-size:.85rem;color:var(--mut)}
 .cf{display:block;position:fixed;top:-14px;width:10px;height:14px;z-index:9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.av{font-size:1.8rem;line-height:1;padding:8px 0;background:var(--bg);border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+.av.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent);background:var(--card)}
+button.off{opacity:.4;text-decoration:line-through}
+#qr{width:230px;margin:8px auto;background:#fff;padding:6px;border-radius:20px;cursor:zoom-in}
+#qr svg{display:block;width:100%;height:auto}
+#qr.qrbig{position:fixed;inset:0;z-index:20;margin:0;width:auto;border-radius:0;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+#qr.qrbig svg{width:min(92vw,92vh)}
+.grid .ans:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -67,7 +76,8 @@ label.small{font-size:.85rem;color:var(--mut)}
 <script>
 var SB_URL="https://eeyovtpegtqidepoefza.supabase.co";
 var SB_KEY="sb_publishable_Lfl9JQwu4vqF3pWsKCtE5Q_B7l9MMOb";
-var SHAPES=["▲","◆","●","■"];
+var SHAPES=["▲","◆","●","■","⬟"];
+var MAX_OPTS=5; /* free plan limit; Pro can raise it later */
 var SAMPLE={id:"sample",title:"Sample: Space Quiz",questions:[
 {q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Mars","Earth"],c:1,t:15},
 {q:"What is the largest planet in our solar system?",o:["Saturn","Neptune","Jupiter","Uranus"],c:2,t:15},
@@ -85,13 +95,26 @@ function tone(seq){if(muted)return;try{AC=AC||new (window.AudioContext||window.w
 var SND={join:[[660,0,.12],[880,.1,.15]],start:[[523,0,.12],[659,.12,.12],[784,.24,.2]],ok:[[659,0,.12],[880,.12,.25]],bad:[[220,0,.25],[165,.2,.3]],win:[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]]};
 function toggleMute(){muted=!muted;try{localStorage.setItem("quizan.muted",muted?"1":"0")}catch(e){}var b=document.getElementById("mb");if(b)b.textContent=muted?"🔇":"🔊"}
 function confetti(){var c=["#e5384f","#2273e6","#e8a30c","#1fa463","#5b3df5"],h="";for(var i=0;i<50;i++)h+='<i class="cf" style="left:'+Math.random()*100+'vw;background:'+c[i%5]+';animation-duration:'+(2+Math.random()*2)+'s;animation-delay:'+Math.random()+'s"></i>';var d=document.createElement("div");d.innerHTML=h;document.body.appendChild(d);setTimeout(function(){d.remove()},5500)}
-function header(){return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><button class="ghost" style="margin-left:auto" id="mb" onclick="toggleMute()" aria-label="Toggle sound">'+(muted?"🔇":"🔊")+'</button></div>'}
-function leave(){clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null}
+var muteMusic=false;try{muteMusic=localStorage.getItem("quizan.nomusic")==="1"}catch(e){}
+var MUS=null,mstep=0,CHD=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],PAT=[0,1,2,1,0,1,2,1];
+function mnote(f,d,v,type){try{var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function mtick(){var c=CHD[Math.floor(mstep/8)%4],i=mstep%8;mnote(c[PAT[i]]*2,.2,.03,"triangle");if(i%4===0)mnote(c[0]/2,.5,.05,"sine");mstep++}
+function musicStart(){if(muteMusic||MUS)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){return}MUS=setInterval(mtick,230)}
+function musicStop(){clearInterval(MUS);MUS=null}
+function toggleMusic(){muteMusic=!muteMusic;try{localStorage.setItem("quizan.nomusic",muteMusic?"1":"0")}catch(e){}var b=document.getElementById("mu");if(b)b.classList.toggle("off",muteMusic);if(muteMusic)musicStop();else if(H||P||game)musicStart()}
+var AV=["🦊","🐼","🐯","🦁","🐸","🐙","🦄","🐵","🐧","🦉","🐢","🐬","🦖","🐝","🦋","🐨","🐰","🐶","🐱","🦈","🐲","🤖","👽","🚀"];
+var J=null,curAv=AV[0];
+function avOf(u){var a=u&&u.user_metadata&&u.user_metadata.avatar;return AV.indexOf(a)>=0?a:null}
+function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
+function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
+function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
+function header(){return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
+function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null}
 
 /* ---------- home & builder ---------- */
 function home(){
   leave();authOpen=false;
-  var h=header()+'<div class="row" style="margin:0 0 6px"><span class="grow sub" style="margin:0">'+(user?'Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
+  var h=header()+'<div class="row" style="margin:0 0 6px"><span class="grow sub" style="margin:0">'+(user?(avOf(user)||'🙂')+' Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="profileScreen()">Edit profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
   h+='<p class="sub">Make a quiz. Host it live. Everyone joins from their phone.</p>';
   h+='<div class="row" style="margin-bottom:16px"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
   if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
@@ -113,7 +136,7 @@ function sync(){
   var t=document.getElementById("title");if(t)draft.title=t.value;
   draft.questions.forEach(function(q,i){
     q.q=document.getElementById("q"+i).value;
-    for(var k=0;k<4;k++)q.o[k]=document.getElementById("o"+i+"_"+k).value;
+    for(var k=0;k<q.o.length;k++)q.o[k]=document.getElementById("o"+i+"_"+k).value;
     q.t=+document.getElementById("t"+i).value;
     var r=document.querySelector('input[name="c'+i+'"]:checked');q.c=r?+r.value:0;
   });
@@ -124,10 +147,11 @@ function builder(){
   draft.questions.forEach(function(q,i){
     h+='<div class="card"><div class="row"><h3 class="grow">Question '+(i+1)+'</h3>'+(draft.questions.length>1?'<button class="danger" onclick="rmQ('+i+')">Remove</button>':'')+'</div>'+
     '<input type="text" id="q'+i+'" value="'+esc(q.q)+'" placeholder="Type your question">'+
-    '<p class="small" style="margin:10px 0 0;color:var(--mut)">Fill in the answers and select the correct one.</p>';
-    for(var k=0;k<4;k++){
-      h+='<div class="opt"><input type="radio" name="c'+i+'" value="'+k+'" aria-label="Correct answer '+(k+1)+'"'+(q.c===k?" checked":"")+'><input type="text" id="o'+i+'_'+k+'" value="'+esc(q.o[k])+'" placeholder="Answer '+(k+1)+'"></div>';
+    '<p class="small" style="margin:10px 0 0;color:var(--mut)">Fill in 1 to 5 answers and select the correct one.</p>';
+    for(var k=0;k<q.o.length;k++){
+      h+='<div class="opt"><input type="radio" name="c'+i+'" value="'+k+'" aria-label="Correct answer '+(k+1)+'"'+(q.c===k?" checked":"")+'><input type="text" id="o'+i+'_'+k+'" value="'+esc(q.o[k])+'" placeholder="Answer '+(k+1)+'">'+(q.o.length>1?'<button type="button" class="danger" onclick="rmOpt('+i+','+k+')" aria-label="Remove answer '+(k+1)+'">✕</button>':'')+'</div>';
     }
+    if(q.o.length<MAX_OPTS)h+='<div class="opt"><button type="button" class="ghost" onclick="addOpt('+i+')">Add answer</button><span class="small">'+q.o.length+' of '+MAX_OPTS+' answers (free plan limit)</span></div>';
     h+='<div class="opt"><label class="small" for="t'+i+'">Time</label><select id="t'+i+'" style="width:auto">'+[10,15,20,30,60].map(function(s){return '<option value="'+s+'"'+(q.t===s?" selected":"")+'>'+s+' seconds</option>'}).join("")+'</select></div></div>';
   });
   h+='<div class="row"><button class="ghost" onclick="addQ()">Add question</button><button onclick="saveQuiz()">Save quiz</button><button class="ghost" onclick="home()">Cancel</button></div>';
@@ -135,13 +159,15 @@ function builder(){
 }
 function addQ(){sync();draft.questions.push(blankQ());builder()}
 function rmQ(i){sync();draft.questions.splice(i,1);builder()}
+function addOpt(i){sync();var q=draft.questions[i];if(q.o.length<MAX_OPTS){q.o.push("");builder()}}
+function rmOpt(i,k){sync();var q=draft.questions[i];if(q.o.length<=1)return;q.o.splice(k,1);if(q.c===k)q.c=0;else if(q.c>k)q.c--;builder()}
 async function saveQuiz(){
   sync();
   var title=draft.title.trim();
   if(!title){alert("Give your quiz a title.");return}
   for(var i=0;i<draft.questions.length;i++){
     var q=draft.questions[i];
-    if(!q.q.trim()||q.o.some(function(o){return !o.trim()})){alert("Question "+(i+1)+" needs a question and all 4 answers.");return}
+    if(!q.q.trim()||q.o.some(function(o){return !o.trim()})){alert("Question "+(i+1)+" needs a question and every answer filled in.");return}
   }
   if(user){
     var r;
@@ -173,9 +199,10 @@ async function loadQuizzes(){
 }
 function authScreen(){
   if(!sb){alert("Could not load the account library. Check your internet connection.");return}
-  leave();authOpen=true;
+  leave();authOpen=true;curAv=randAv();
   app.innerHTML=header()+'<div class="card"><h2>Log in or sign up</h2><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email">'+
   '<div style="height:10px"></div><label class="small" for="pw">Password (at least 6 characters)</label><input type="password" id="pw" autocomplete="current-password">'+
+  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Avatar for a new account</p>'+avGrid()+
   '<div class="row" style="margin-top:14px"><button onclick="doAuth(\'in\')">Log in</button><button class="ghost" onclick="doAuth(\'up\')">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
 }
 async function doAuth(mode){
@@ -185,18 +212,30 @@ async function doAuth(mode){
   err.style.color="var(--mut)";err.textContent="Working…";
   var r;
   if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
-  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{avatar:curAv}}});
   if(r.error){err.style.color="var(--a0)";err.textContent=r.error.message;return}
   if(mode==="up"&&!r.data.session){err.textContent="Check your email and click the confirmation link, then log in."}
+}
+function profileScreen(){
+  leave();curAv=avOf(user)||AV[0];
+  var nm=(user.user_metadata&&user.user_metadata.name)||"";
+  app.innerHTML=header()+'<div class="card"><h2>Edit profile</h2><p class="sub" style="margin:0 0 10px">'+esc(user.email)+'</p><label class="small" for="dn">Display name (your default nickname in games)</label><input type="text" id="dn" maxlength="15" value="'+esc(nm)+'">'+
+  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Avatar</p>'+avGrid()+'<div class="row" style="margin-top:14px"><button onclick="saveProfile()">Save</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+}
+async function saveProfile(){
+  var r=await sb.auth.updateUser({data:{avatar:curAv,name:document.getElementById("dn").value.trim()}});
+  if(r.error){document.getElementById("err").textContent=r.error.message;return}
+  user=r.data.user;home();
 }
 async function logout(){await sb.auth.signOut();user=null;await loadQuizzes();home()}
 
 /* ---------- solo play ---------- */
-function play(i){game={z:quizzes[i],n:0,score:0,correct:0};question()}
+function quitSolo(){if(confirm("Quit this quiz? Your progress will be lost."))home()}
+function play(i){leave();musicStart();game={z:quizzes[i],n:0,score:0,correct:0};question()}
 function question(){
   var q=game.z.questions[game.n];
   game.start=Date.now();game.locked=false;game.total=q.t*1000;
-  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(game.n+1)+' of '+game.z.questions.length+'</span><b>'+game.score+' pts</b></div>'+
+  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(game.n+1)+' of '+game.z.questions.length+'</span><b>'+game.score+' pts</b><button class="ghost" onclick="quitSolo()">Quit</button></div>'+
   '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<button class="ans c'+k+'" id="a'+k+'" onclick="answer('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
   app.innerHTML=h+'</div><div id="fb"></div>';
@@ -212,29 +251,29 @@ function answer(k){
   var q=game.z.questions[game.n],used=Math.min(Date.now()-game.start,game.total);
   var ok=k===q.c,pts=ok?Math.round(1000*(1-(used/game.total)/2)):0;
   game.score+=pts;if(ok)game.correct++;
-  for(var j=0;j<4;j++){var b=document.getElementById("a"+j);b.disabled=true;if(j===q.c)b.classList.add("right")}
+  for(var j=0;j<q.o.length;j++){var b=document.getElementById("a"+j);b.disabled=true;if(j===q.c)b.classList.add("right")}
   var last=game.n===game.z.questions.length-1;
   document.getElementById("fb").innerHTML='<div class="fb">'+(ok?"Correct! +"+pts:(k<0?"Time’s up!":"Not quite."))+'</div><div class="center"><button onclick="nextSolo()">'+(last?"See results":"Next question")+'</button></div>';
 }
 function nextSolo(){game.n++;if(game.n>=game.z.questions.length)finishSolo();else question()}
-function finishSolo(){
+function finishSolo(){musicStop();
   var pct=Math.round(game.correct/game.z.questions.length*100);
   app.innerHTML=header()+'<div class="card center"><h2>'+esc(game.z.title)+'</h2><p class="sub">Final score</p><div class="score">'+game.score+'</div>'+
   '<p>'+game.correct+' of '+game.z.questions.length+' correct ('+pct+'%)</p><div class="row" style="justify-content:center"><button onclick="play('+quizzes.indexOf(game.z)+')">Play again</button><button class="ghost" onclick="home()">Back to quizzes</button></div></div>';
 }
 
 /* ---------- live: shared ---------- */
-function connect(pin,role,name){
+function connect(pin,role,name,av){
   if(!window.supabase){alert("Could not load the live-game library. Check your internet connection.");return false}
   if(!sb)sb=supabase.createClient(SB_URL,SB_KEY);
   ch=sb.channel("quizan-"+pin,{config:{broadcast:{self:false},presence:{key:ME}}});
   ch.on("broadcast",{event:"g"},function(m){role==="host"?hostMsg(m.payload):playerMsg(m.payload)});
   ch.on("presence",{event:"sync"},function(){
     var st=ch.presenceState(),pl=[],hs=false;
-    for(var k in st){var m=st[k][0];if(m.role==="host")hs=true;else pl.push({id:k,name:m.name})}
+    for(var k in st){var m=st[k][0];if(m.role==="host")hs=true;else pl.push({id:k,name:m.name,av:AV.indexOf(m.av)>=0?m.av:"🙂"})}
     if(role==="host")hostSync(pl);else playerSync(hs);
   });
-  ch.subscribe(function(s){if(s==="SUBSCRIBED")ch.track({role:role,name:name||"host"})});
+  ch.subscribe(function(s){if(s==="SUBSCRIBED")ch.track({role:role,name:name||"host",av:av||""})});
   return true;
 }
 function send(p){if(ch)ch.send({type:"broadcast",event:"g",payload:p})}
@@ -243,19 +282,36 @@ function rank(list){return list.sort(function(a,b){return b.s-a.s})}
 /* ---------- live: host ---------- */
 function hostLive(i){
   var pin=String(Math.floor(100000+Math.random()*900000));
-  leave();
+  leave();musicStart();
   H={z:quizzes[i],pin:pin,n:-1,scores:{},players:[],ans:{},open:false};
   if(!connect(pin,"host"))return;
   var url=location.origin+location.pathname+"?pin="+pin;
   app.innerHTML=header()+'<div class="card center"><h2>'+esc(H.z.title)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
-  '<div id="qr" style="width:170px;margin:8px auto;background:#fff;padding:8px;border-radius:10px"></div><p class="sub small">Or scan the code to join</p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
+  '<div id="qr" onclick="qrZoom()" title="Tap to enlarge"></div><p class="sub small">Scan to join. Tap the code to enlarge it.</p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
   '<div class="row" style="justify-content:center;margin-top:16px"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div>';
-  try{var qr=qrcode(0,"M");qr.addData(url);qr.make();document.getElementById("qr").innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
+  try{drawQR(url)}catch(e){}
+}
+async function endGame(){
+  if(!confirm("End this game for everyone?"))return;
+  try{await ch.send({type:"broadcast",event:"g",payload:{t:"x"}})}catch(e){}
+  home();
+}
+function leaveGame(){if(confirm("Leave this game?"))home()}
+function qrZoom(){document.getElementById("qr").classList.toggle("qrbig")}
+function drawQR(url){
+  var q=qrcode(0,"H");q.addData(url);q.make();
+  var n=q.getModuleCount(),m=4,t=n+2*m,r="",ink="#1d1b3a";
+  function fin(x,y){return '<rect x="'+x+'" y="'+y+'" width="7" height="7" rx="2" fill="'+ink+'"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" rx="1.4" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" rx="1" fill="#3b22c9"/>'}
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){
+    if((i<7&&j<7)||(i<7&&j>=n-7)||(i>=n-7&&j<7))continue;
+    if(q.isDark(i,j))r+='<rect x="'+(j+m)+'" y="'+(i+m)+'" width="1.04" height="1.04" rx=".3"/>';
+  }
+  document.getElementById("qr").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+' '+t+'"><rect width="'+t+'" height="'+t+'" fill="#fff"/><g fill="'+ink+'">'+r+'</g>'+fin(m,m)+fin(m+n-7,m)+fin(m,m+n-7)+'</svg>';
 }
 function hostSync(pl){
   H.players=pl;
   var c=document.getElementById("cnt");
-  if(c&&H.n<0){if(pl.length>(H.prev||0))tone(SND.join);H.prev=pl.length;c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
+  if(c&&H.n<0){if(pl.length>(H.prev||0))tone(SND.join);H.prev=pl.length;c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+p.av+' '+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
 }
 function hostNext(){
   if(H.busy)return;
@@ -271,9 +327,9 @@ function hostAsk(){
   if(!H)return;
   H.busy=false;
   var q=H.z.questions[H.n];
-  H.counts=[0,0,0,0];H.ans={};H.open=true;H.start=Date.now();H.total=q.t*1000;
+  H.counts=q.o.map(function(){return 0});H.ans={};H.open=true;H.start=Date.now();H.total=q.t*1000;
   send({t:"q",q:q.q,o:q.o,s:q.t});
-  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(H.n+1)+' of '+H.z.questions.length+'</span><b><span id="ac">0</span>/'+H.players.length+' answered</b></div>'+
+  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(H.n+1)+' of '+H.z.questions.length+'</span><b><span id="ac">0</span>/'+H.players.length+' answered</b><button class="ghost" onclick="endGame()">End game</button></div>'+
   '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<div class="ans c'+k+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'</div>'});
   app.innerHTML=h+'</div>';
@@ -288,51 +344,57 @@ function hostMsg(p){
   if(p.t!=="a"||!H.open||H.ans[p.id]!==undefined)return;
   var q=H.z.questions[H.n],ms=Math.max(0,Math.min(+p.ms||0,H.total));
   var pts=p.k===q.c?Math.round(1000*(1-(ms/H.total)/2)):0;
-  if(p.k>=0&&p.k<4)H.counts[p.k]++;
+  if(Number.isInteger(p.k)&&p.k>=0&&p.k<q.o.length)H.counts[p.k]++;
   H.ans[p.id]=pts;H.scores[p.id]=(H.scores[p.id]||0)+pts;
   var a=document.getElementById("ac");if(a)a.textContent=Object.keys(H.ans).length;
 }
 function standings(){
-  var list=rank(H.players.map(function(p){return {id:p.id,name:p.name,s:H.scores[p.id]||0}})),res={};
+  var list=rank(H.players.map(function(p){return {id:p.id,name:p.name,av:p.av,s:H.scores[p.id]||0}})),res={};
   list.forEach(function(p,i){res[p.id]=[H.ans[p.id]||0,p.s,i+1]});
   return {list:list,res:res};
 }
-function lbHtml(list,n){return list.slice(0,n).map(function(p,i){return '<div class="lb"><span>'+(i+1)+'. '+esc(p.name)+'</span><span>'+p.s+'</span></div>'}).join("")}
+function lbHtml(list,n){return list.slice(0,n).map(function(p,i){return '<div class="lb"><span>'+(i+1)+'. '+p.av+' '+esc(p.name)+'</span><span>'+p.s+'</span></div>'}).join("")}
 function hostReveal(){
   if(!H.open)return;H.open=false;clearInterval(timer);
   var q=H.z.questions[H.n],st=standings(),last=H.n===H.z.questions.length-1;
   send({t:"r",c:q.c,res:st.res});
   var h=header()+'<h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'<span class="n">'+H.counts[k]+'</span></div>'});
-  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><button onclick="hostNext()">'+(last?"Show podium":"Next question")+'</button></div>';
+  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><button onclick="hostNext()">'+(last?"Show podium":"Next question")+'</button> <button class="ghost" onclick="endGame()">End game</button></div>';
 }
 function hostEnd(){
   var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[150,190,120];
   send({t:"e",res:st.res});
-  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
+  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
   app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="home()">Back to quizzes</button></div>';
-  tone(SND.win);confetti();
+  tone(SND.win);confetti();musicStop();
 }
 
 /* ---------- live: player ---------- */
 function joinScreen(){
   leave();
-  var pin=new URLSearchParams(location.search).get("pin")||"";
+  var pin=new URLSearchParams(location.search).get("pin")||(J&&J.pin)||"",nm=(J&&J.name)||(user&&user.user_metadata&&user.user_metadata.name)||"";
   app.innerHTML=header()+'<div class="card"><h2>Join a game</h2><label class="small" for="jp">Game PIN</label><input type="text" id="jp" inputmode="numeric" maxlength="6" value="'+esc(pin)+'">'+
-  '<div style="height:10px"></div><label class="small" for="jn">Your nickname</label><input type="text" id="jn" maxlength="15">'+
-  '<div class="row" style="margin-top:14px"><button onclick="doJoin()">Join</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+  '<div style="height:10px"></div><label class="small" for="jn">Your nickname</label><input type="text" id="jn" maxlength="15" value="'+esc(nm)+'">'+
+  '<div class="row" style="margin-top:14px"><button onclick="doJoin()">Next</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
 }
 function doJoin(){
   var pin=document.getElementById("jp").value.trim(),name=document.getElementById("jn").value.trim();
   if(!/^\d{6}$/.test(pin)||!name){document.getElementById("err").textContent="Enter the 6-digit PIN and a nickname.";return}
-  leave();P={name:name,hostSeen:false,joined:false};
-  if(!connect(pin,"player",name))return;
+  J={pin:pin,name:name};curAv=avOf(user)||randAv();
+  app.innerHTML=header()+'<div class="card center"><h2>Pick your avatar</h2><p class="sub">Hi, '+esc(name)+'!</p>'+avGrid()+
+  '<div class="row" style="justify-content:center;margin-top:16px"><button onclick="goJoin()">Join game</button><button class="ghost" onclick="joinScreen()">Back</button></div></div>';
+}
+function goJoin(){
+  var pin=J.pin,name=J.name;
+  leave();musicStart();P={name:name,av:curAv,hostSeen:false,joined:false};
+  if(!connect(pin,"player",name,curAv))return;
   app.innerHTML=header()+'<div class="card center"><h2>Connecting…</h2></div>';
   setTimeout(function(){if(P&&!P.hostSeen){leave();joinScreen();document.getElementById("err").textContent="No game found with that PIN. Check the number and try again."}},3500);
 }
 function playerSync(hs){
   if(!P)return;
-  if(hs&&!P.hostSeen){P.hostSeen=true;P.joined=true;wait("You’re in, "+esc(P.name)+"!","Watch the host screen. The game starts soon.")}
+  if(hs&&!P.hostSeen){P.hostSeen=true;P.joined=true;wait(P.av+" You’re in, "+esc(P.name)+"!","Watch the host screen. The game starts soon.")}
   else if(!hs&&P.hostSeen){wait("The host left the game.","Return to the home screen to join another game.")}
 }
 function wait(t,s){app.innerHTML=header()+'<div class="card center"><h2>'+t+'</h2><p class="sub">'+s+'</p><button class="ghost" onclick="home()">Leave game</button></div>'}
@@ -343,14 +405,15 @@ function playerMsg(p){
     P.start=Date.now();P.locked=false;
     var h=header()+'<p class="sub center">Pick your answer</p><div class="grid">';
     p.o.forEach(function(o,k){h+='<button class="ans c'+k+'" onclick="pAns('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
-    app.innerHTML=h+'</div>';
+    app.innerHTML=h+'</div><div class="center" style="margin-top:14px"><button class="ghost" onclick="leaveGame()">Leave game</button></div>';
+  }else if(p.t==="x"){musicStop();wait("The host ended the game.","Thanks for playing!");
   }else if(p.t==="r"){
     var r=p.res[ME];
     if(!r){wait("Next question coming up","You joined during a question.");return}
     var ok=r[0]>0;tone(ok?SND.ok:SND.bad);
     app.innerHTML=header()+'<div class="card center"><div class="fb" style="color:'+(ok?'var(--a3)':'var(--a0)')+'">'+(ok?"Correct! +"+r[0]:"Not this time")+'</div><p>Score: <b>'+r[1]+'</b></p><p class="sub">You’re in place #'+r[2]+'</p></div>';
   }else if(p.t==="e"){
-    var f=p.res[ME]||[0,0,"-"];tone(SND.win);if(f[2]===1)confetti();
+    var f=p.res[ME]||[0,0,"-"];tone(SND.win);musicStop();if(f[2]===1)confetti();
     app.innerHTML=header()+'<div class="card center"><h2>Game over</h2><div class="score">#'+f[2]+'</div><p>Final score: <b>'+f[1]+'</b></p><button onclick="home()">Done</button></div>';
   }
 }
