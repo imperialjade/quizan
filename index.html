@@ -24,7 +24,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16p
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.danger{background:transparent;color:var(--a0);border:1px solid var(--line)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input[type=text],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 label.small{font-size:.85rem;color:var(--mut)}
 .opt{display:flex;gap:8px;align-items:center;margin-top:8px}
 .opt input[type=radio]{width:22px;height:22px;accent-color:var(--a3)}
@@ -63,17 +63,19 @@ var SAMPLE={id:"sample",title:"Sample: Space Quiz",questions:[
 {q:"How many moons does Earth have?",o:["1","2","0","4"],c:0,t:10}]};
 var quizzes=[];
 try{quizzes=JSON.parse(localStorage.getItem("quizan.quizzes")||"null")||[SAMPLE]}catch(e){quizzes=[SAMPLE]}
-function save(){try{localStorage.setItem("quizan.quizzes",JSON.stringify(quizzes))}catch(e){}}
+function save(){if(user)return;try{localStorage.setItem("quizan.quizzes",JSON.stringify(quizzes))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var app=document.getElementById("app");
-var draft=null,game=null,timer=null,sb=null,ch=null,H=null,P=null,ME=Math.random().toString(36).slice(2,10);
+var draft=null,game=null,timer=null,sb=null,user=null,booting=true,authOpen=false,ch=null,H=null,P=null,ME=Math.random().toString(36).slice(2,10);
+if(window.supabase)sb=supabase.createClient(SB_URL,SB_KEY);
 function header(){return '<div class="logo" onclick="home()">Quiz<i>an</i></div>'}
 function leave(){clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null}
 
 /* ---------- home & builder ---------- */
 function home(){
-  leave();
-  var h=header()+'<p class="sub">Make a quiz. Host it live. Everyone joins from their phone.</p>';
+  leave();authOpen=false;
+  var h=header()+'<div class="row" style="margin:0 0 6px"><span class="grow sub" style="margin:0">'+(user?'Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
+  h+='<p class="sub">Make a quiz. Host it live. Everyone joins from their phone.</p>';
   h+='<div class="row" style="margin-bottom:16px"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
   if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
   quizzes.forEach(function(z,i){
@@ -82,7 +84,11 @@ function home(){
   });
   app.innerHTML=h;
 }
-function del(i){if(confirm("Delete this quiz?")){quizzes.splice(i,1);save();home()}}
+async function del(i){
+  if(!confirm("Delete this quiz?"))return;
+  if(user){var r=await sb.from("quizzes").delete().eq("id",quizzes[i].id);if(r.error){alert("Could not delete: "+r.error.message);return}}
+  quizzes.splice(i,1);save();home();
+}
 function blankQ(){return {q:"",o:["","","",""],c:0,t:20}}
 function newQuiz(){draft={idx:-1,title:"",questions:[blankQ()]};builder()}
 function edit(i){draft=JSON.parse(JSON.stringify(quizzes[i]));draft.idx=i;builder()}
@@ -112,17 +118,61 @@ function builder(){
 }
 function addQ(){sync();draft.questions.push(blankQ());builder()}
 function rmQ(i){sync();draft.questions.splice(i,1);builder()}
-function saveQuiz(){
+async function saveQuiz(){
   sync();
-  if(!draft.title.trim()){alert("Give your quiz a title.");return}
+  var title=draft.title.trim();
+  if(!title){alert("Give your quiz a title.");return}
   for(var i=0;i<draft.questions.length;i++){
     var q=draft.questions[i];
     if(!q.q.trim()||q.o.some(function(o){return !o.trim()})){alert("Question "+(i+1)+" needs a question and all 4 answers.");return}
   }
-  var z={id:draft.id||String(Date.now()),title:draft.title.trim(),questions:draft.questions};
-  if(draft.idx<0)quizzes.push(z);else quizzes[draft.idx]=z;
-  save();home();
+  if(user){
+    var r;
+    if(draft.idx<0)r=await sb.from("quizzes").insert({title:title,questions:draft.questions}).select("id,title,questions").single();
+    else r=await sb.from("quizzes").update({title:title,questions:draft.questions,updated_at:new Date().toISOString()}).eq("id",draft.id).select("id,title,questions").single();
+    if(r.error){alert("Could not save: "+r.error.message);return}
+    if(draft.idx<0)quizzes.push(r.data);else quizzes[draft.idx]=r.data;
+  }else{
+    var z={id:draft.id||String(Date.now()),title:title,questions:draft.questions};
+    if(draft.idx<0)quizzes.push(z);else quizzes[draft.idx]=z;
+    save();
+  }
+  home();
 }
+
+/* ---------- accounts ---------- */
+async function loadQuizzes(){
+  if(!user){try{quizzes=JSON.parse(localStorage.getItem("quizan.quizzes")||"null")||[SAMPLE]}catch(e){quizzes=[SAMPLE]}return}
+  var r=await sb.from("quizzes").select("id,title,questions").order("created_at");
+  if(r.error){alert("Could not load your quizzes: "+r.error.message);quizzes=[];return}
+  quizzes=r.data;
+  var local=[];
+  try{local=(JSON.parse(localStorage.getItem("quizan.quizzes")||"[]")||[]).filter(function(z){return z.id!=="sample"})}catch(e){}
+  if(local.length&&confirm("Upload the "+local.length+" quiz(zes) saved in this browser to your account?")){
+    var ins=await sb.from("quizzes").insert(local.map(function(z){return {title:z.title,questions:z.questions}})).select("id,title,questions");
+    if(ins.error)alert("Upload failed: "+ins.error.message);
+    else{quizzes=quizzes.concat(ins.data);try{localStorage.removeItem("quizan.quizzes")}catch(e){}}
+  }
+}
+function authScreen(){
+  if(!sb){alert("Could not load the account library. Check your internet connection.");return}
+  leave();authOpen=true;
+  app.innerHTML=header()+'<div class="card"><h2>Log in or sign up</h2><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email">'+
+  '<div style="height:10px"></div><label class="small" for="pw">Password (at least 6 characters)</label><input type="password" id="pw" autocomplete="current-password">'+
+  '<div class="row" style="margin-top:14px"><button onclick="doAuth(\'in\')">Log in</button><button class="ghost" onclick="doAuth(\'up\')">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+}
+async function doAuth(mode){
+  var em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value,err=document.getElementById("err");
+  err.style.color="var(--a0)";
+  if(!em||pw.length<6){err.textContent="Enter your email and a password of at least 6 characters.";return}
+  err.style.color="var(--mut)";err.textContent="Working…";
+  var r;
+  if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
+  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(r.error){err.style.color="var(--a0)";err.textContent=r.error.message;return}
+  if(mode==="up"&&!r.data.session){err.textContent="Check your email and click the confirmation link, then log in."}
+}
+async function logout(){await sb.auth.signOut();user=null;await loadQuizzes();home()}
 
 /* ---------- solo play ---------- */
 function play(i){game={z:quizzes[i],n:0,score:0,correct:0};question()}
@@ -279,7 +329,20 @@ function pAns(k){
   app.innerHTML=header()+'<div class="card center"><h2>Answer locked in</h2><p class="sub">Waiting for the others…</p></div>';
 }
 
-if(new URLSearchParams(location.search).get("pin"))joinScreen();else home();
+var pinParam=new URLSearchParams(location.search).get("pin");
+if(pinParam)joinScreen();else app.innerHTML=header()+'<p class="sub">Loading…</p>';
+if(sb){
+  sb.auth.onAuthStateChange(function(ev,session){
+    setTimeout(async function(){
+      var nu=session?session.user:null,changed=(nu&&nu.id)!==(user&&user.id);
+      user=nu;
+      if(changed||booting)await loadQuizzes();
+      if(booting){booting=false;if(!pinParam)home()}
+      else if(changed&&authOpen)home();
+    },0);
+  });
+  setTimeout(function(){if(booting){booting=false;if(!pinParam)home()}},5000);
+}else{booting=false;if(!pinParam)home()}
 </script>
 </body>
 </html>
