@@ -75,7 +75,7 @@ button.off{opacity:.4;text-decoration:line-through}
 .th small{display:block;font-size:.72rem;font-weight:700}
 .th.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
-#bg.on{opacity:.16}
+#bg.on{opacity:.3}
 #pcredit{display:none;position:fixed;right:8px;bottom:calc(var(--cb,0px) + 8px);max-width:62vw;padding:3px 10px;font-size:.7rem;line-height:1.3;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;z-index:6}
 #pcredit a{color:var(--accent)}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
@@ -171,6 +171,33 @@ function validBg(b){
   var l=(typeof b.l==="string"&&/^https:\/\/unsplash\.com\/@[A-Za-z0-9_.\-]+$/.test(b.l))?b.l:"https://unsplash.com";
   return {u:b.u,n:String(b.n||"Unknown").slice(0,60),l:l};
 }
+function uhd(){return {headers:{Authorization:"Client-ID "+UNSPLASH_KEY}}}
+function mkBg(d){return d?validBg({u:d.urls&&d.urls.raw?d.urls.raw+"&w=1200&q=50&auto=format&fit=max":"",n:d.user&&d.user.name,l:d.user&&d.user.links&&d.user.links.html}):null}
+async function searchBg(){
+  var inp=document.getElementById("bq"),msg=document.getElementById("bmsg");
+  if(!H||!inp)return;
+  var q=inp.value.trim();if(!q)return;
+  if(!UNSPLASH_KEY){msg.textContent="Photo search is not set up.";return}
+  msg.textContent="Searching…";
+  try{
+    var r=await fetch("https://api.unsplash.com/search/photos?orientation=landscape&content_filter=high&per_page=12&query="+encodeURIComponent(q),uhd());
+    if(r.status===403||r.status===429){msg.textContent="Photo limit reached for now. Try again later.";return}
+    if(!r.ok){msg.textContent="Could not search photos right now.";return}
+    var d=await r.json(),res=d.results||[],pick=res[Math.floor(Math.random()*res.length)];
+    var bg=mkBg(pick);
+    if(!bg){msg.textContent="No photos found for “"+q+"”. Try another word.";return}
+    if(!H)return;
+    H.custom=q;H.bg=bg;applyBg(bg);sendTheme();
+    if(pick.links&&pick.links.download_location)fetch(pick.links.download_location,uhd()).catch(function(){});
+    msg.textContent="Showing a photo for “"+q+"”. Search again for another one.";
+    document.getElementById("breset").style.display="inline-block";
+  }catch(e){msg.textContent="Could not search photos right now."}
+}
+function resetBg(){
+  if(!H)return;
+  H.custom=null;H.bg=null;applyTheme(H.theme,null);sendTheme();fetchBg(H.theme);
+  document.getElementById("breset").style.display="none";document.getElementById("bmsg").textContent="";document.getElementById("bq").value="";
+}
 async function fetchBg(id){
   if(!UNSPLASH_KEY||!H)return;
   if(H.bgs[id]){setBg(id,H.bgs[id]);return}
@@ -179,24 +206,24 @@ async function fetchBg(id){
     var r=await fetch("https://api.unsplash.com/photos/random?orientation=landscape&content_filter=high&query="+encodeURIComponent(TQ[id]||"nature"),hd);
     if(!r.ok)return;
     var d=await r.json();
-    var bg=validBg({u:d.urls&&d.urls.raw?d.urls.raw+"&w=1200&q=50&auto=format&fit=max":"",n:d.user&&d.user.name,l:d.user&&d.user.links&&d.user.links.html});
+    var bg=mkBg(d);
     if(!bg||!H)return;
     H.bgs[id]=bg;
     if(d.links&&d.links.download_location)fetch(d.links.download_location,hd).catch(function(){});
     setBg(id,bg);
   }catch(e){}
 }
-function setBg(id,bg){if(!H||H.theme!==id)return;H.bg=bg;applyBg(bg);sendTheme()}
+function setBg(id,bg){if(!H||H.theme!==id||H.custom)return;H.bg=bg;applyBg(bg);sendTheme()}
 function validTheme(id){return typeof id==="string"&&Object.prototype.hasOwnProperty.call(THEMES,id)?id:"fun"}
 function lastTheme(){try{return validTheme(localStorage.getItem("quizan.theme"))}catch(e){return "fun"}}
 function sendTheme(){if(H)send({t:"th",id:H.theme,bg:H.bg||null})}
 function themeCard(){
-  return '<div class="card center"><h3>Theme</h3><div class="themes">'+TORDER.map(function(id,i){return '<button type="button" class="th'+(id===H.theme?' sel':'')+'" onclick="pickTheme('+i+')">'+THEMES[id].i+'<small>'+THEMES[id].n+'</small></button>'}).join("")+'</div><p class="small" style="color:var(--mut);margin:10px 0 0">Everyone in the game sees the theme you pick.</p></div>';
+  return '<div class="card center"><h3>Theme</h3><div class="themes">'+TORDER.map(function(id,i){return '<button type="button" class="th'+(id===H.theme?' sel':'')+'" onclick="pickTheme('+i+')">'+THEMES[id].i+'<small>'+THEMES[id].n+'</small></button>'}).join("")+'</div><div class="row" style="margin-top:14px"><input type="text" id="bq" class="grow" maxlength="40" placeholder="Or search any photo, e.g. mountains or football"><button onclick="searchBg()">Set photo</button></div><p id="bmsg" class="small" style="color:var(--mut);margin:8px 0 0"></p><button class="ghost" id="breset" style="display:none;margin-top:8px" onclick="resetBg()">Use the theme photo</button><p class="small" style="color:var(--mut);margin:10px 0 0">Everyone in the game sees the theme and photo you pick.</p></div>';
 }
 function pickTheme(i){
-  var id=TORDER[i];H.theme=id;H.bg=null;
+  var id=TORDER[i];H.theme=id;if(!H.custom)H.bg=null;
   try{localStorage.setItem("quizan.theme",id)}catch(e){}
-  applyTheme(id,null);sendTheme();fetchBg(id);
+  if(H.custom){applyTheme(id,H.bg);sendTheme()}else{applyTheme(id,null);sendTheme();fetchBg(id)}
   document.querySelectorAll(".th").forEach(function(b,j){b.classList.toggle("sel",j===i)});
 }
 
@@ -452,6 +479,7 @@ function hostLive(i){
   '<div id="qr" onclick="qrZoom()" title="Tap to enlarge"></div><p class="sub small">Scan to join. Tap the code to enlarge it.</p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
   '<div class="row" style="justify-content:center;margin-top:16px"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div>'+themeCard()+musicCard();
   try{drawQR(url)}catch(e){}
+  var bq=document.getElementById("bq");if(bq)bq.addEventListener("keydown",function(e){if(e.key==="Enter")searchBg()});
 }
 async function endGame(){
   if(!confirm("End this game for everyone?"))return;
