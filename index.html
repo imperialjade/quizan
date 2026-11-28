@@ -115,15 +115,30 @@ function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChanne
 
 /* ---------- background music from Audius ---------- */
 var TRK=null,AUD=null,MR=[];
-var SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
-function unlockAudio(){try{if(!AUD)AUD=new Audio();AUD.onerror=null;AUD.loop=false;AUD.src=SILENT;delete AUD.dataset.id;var p=AUD.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+var SIL=null;
+function silentUrl(){
+  if(SIL)return SIL;
+  var n=800,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  SIL=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));return SIL;
+}
+function unlockAudio(){try{if(!AUD)AUD=new Audio();AUD.onerror=null;AUD.loop=false;AUD.src=silentUrl();delete AUD.dataset.id;var p=AUD.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function note(msg){var d=document.getElementById("credit");if(!d)return;d.style.display="block";d.textContent=msg;setTimeout(showCredit,5000)}
+function tapPrompt(){
+  var d=document.getElementById("credit");if(!d||!TRK)return;
+  d.style.display="block";d.innerHTML='<button onclick="tapPlay()">🎵 Tap to play the host’s music</button>';
+}
+function tapPlay(){if(AUD){var p=AUD.play();if(p&&p.then)p.then(showCredit).catch(function(){})}}
 function audStart(){
   try{
     if(!AUD)AUD=new Audio();
     AUD.loop=true;AUD.volume=.5;
     if(AUD.dataset.id!==TRK.id){AUD.src="https://api.audius.co/v1/tracks/"+TRK.id+"/stream?app_name=Quizan";AUD.dataset.id=TRK.id}
-    AUD.onerror=function(){TRK=null;AUD.pause();delete AUD.dataset.id;showCredit();musicStart()};
-    var p=AUD.play();if(p&&p.catch)p.catch(function(){});
+    AUD.onerror=function(){TRK=null;AUD.pause();delete AUD.dataset.id;musicStart();note("This track could not play on your device. Using the built-in loop.")};
+    var p=AUD.play();
+    if(p&&p.then)p.then(showCredit).catch(function(e){if(e&&e.name==="NotAllowedError")tapPrompt()});
   }catch(e){}
   showCredit();
 }
