@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;
+--a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463}
+@media (prefers-color-scheme:dark){:root{--bg:#14122b;--ink:#f1efff;--card:#201d42;--line:#3a366b;--accent:#8a73ff;--mut:#a9a5d6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-weight:800;margin:0 0 .4em;line-height:1.1}
+.logo{font-size:2.6rem;letter-spacing:-.04em;cursor:pointer}
+.logo i{font-style:normal;color:var(--accent)}
+.sub{color:var(--mut);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:transparent;color:var(--a0);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label.small{font-size:.85rem;color:var(--mut)}
+.opt{display:flex;gap:8px;align-items:center;margin-top:8px}
+.opt input[type=radio]{width:22px;height:22px;accent-color:var(--a3)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+/* play */
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 18px}
+.bar div{height:100%;background:var(--accent);transition:width .1s linear}
+.q{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin:20px 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{min-height:96px;font-size:1.15rem;color:#fff;text-align:left;display:flex;gap:10px;align-items:center;border-radius:14px}
+.ans b{font-size:1.6rem}
+.ans:disabled{opacity:.45;cursor:default}
+.ans.right{opacity:1;outline:4px solid var(--ink)}
+.c0{background:var(--a0)}.c1{background:var(--a1)}.c2{background:var(--a2);color:#1d1b3a}.c3{background:var(--a3)}
+.score{font-size:4rem;font-weight:800;text-align:center;letter-spacing:-.03em}
+.center{text-align:center}
+.fb{font-size:1.4rem;font-weight:800;text-align:center;margin:16px 0}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var SHAPES=["▲","◆","●","■"];
+var SAMPLE={id:"sample",title:"Sample: Space Quiz",questions:[
+{q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Mars","Earth"],c:1,t:15},
+{q:"What is the largest planet in our solar system?",o:["Saturn","Neptune","Jupiter","Uranus"],c:2,t:15},
+{q:"How many moons does Earth have?",o:["1","2","0","4"],c:0,t:10}]};
+var quizzes=[];
+try{quizzes=JSON.parse(localStorage.getItem("quizan.quizzes")||"null")||[SAMPLE]}catch(e){quizzes=[SAMPLE]}
+function save(){try{localStorage.setItem("quizan.quizzes",JSON.stringify(quizzes))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var app=document.getElementById("app");
+var draft=null,game=null,timer=null;
+
+function header(){return '<div class="logo" onclick="home()">Quiz<i>an</i></div>'}
+
+function home(){
+  clearInterval(timer);
+  var h=header()+'<p class="sub">Make a quiz. Play it. Soon: host it live for a whole class.</p>';
+  h+='<div class="row" style="margin-bottom:16px"><button onclick="newQuiz()">Create a quiz</button></div>';
+  if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
+  quizzes.forEach(function(z,i){
+    h+='<div class="card row"><div class="grow"><h3>'+esc(z.title)+'</h3><span class="sub" style="margin:0">'+z.questions.length+' questions</span></div>'+
+    '<button onclick="play('+i+')">Play</button><button class="ghost" onclick="edit('+i+')">Edit</button><button class="danger" onclick="del('+i+')">Delete</button></div>';
+  });
+  app.innerHTML=h;
+}
+function del(i){if(confirm("Delete this quiz?")){quizzes.splice(i,1);save();home()}}
+function blankQ(){return {q:"",o:["","","",""],c:0,t:20}}
+function newQuiz(){draft={idx:-1,title:"",questions:[blankQ()]};builder()}
+function edit(i){draft=JSON.parse(JSON.stringify(quizzes[i]));draft.idx=i;builder()}
+
+function sync(){
+  var t=document.getElementById("title");if(t)draft.title=t.value;
+  draft.questions.forEach(function(q,i){
+    q.q=document.getElementById("q"+i).value;
+    for(var k=0;k<4;k++)q.o[k]=document.getElementById("o"+i+"_"+k).value;
+    q.t=+document.getElementById("t"+i).value;
+    var r=document.querySelector('input[name="c'+i+'"]:checked');q.c=r?+r.value:0;
+  });
+}
+function builder(){
+  var h=header()+'<h2>'+(draft.idx<0?"New quiz":"Edit quiz")+'</h2>';
+  h+='<div class="card"><label class="small" for="title">Quiz title</label><input type="text" id="title" value="'+esc(draft.title)+'" placeholder="e.g. World capitals"></div>';
+  draft.questions.forEach(function(q,i){
+    h+='<div class="card"><div class="row"><h3 class="grow">Question '+(i+1)+'</h3>'+(draft.questions.length>1?'<button class="danger" onclick="rmQ('+i+')">Remove</button>':'')+'</div>'+
+    '<input type="text" id="q'+i+'" value="'+esc(q.q)+'" placeholder="Type your question">'+
+    '<p class="small" style="margin:10px 0 0;color:var(--mut)">Fill in the answers and select the correct one.</p>';
+    for(var k=0;k<4;k++){
+      h+='<div class="opt"><input type="radio" name="c'+i+'" value="'+k+'" aria-label="Correct answer '+(k+1)+'"'+(q.c===k?" checked":"")+'><input type="text" id="o'+i+'_'+k+'" value="'+esc(q.o[k])+'" placeholder="Answer '+(k+1)+'"></div>';
+    }
+    h+='<div class="opt"><label class="small" for="t'+i+'">Time</label><select id="t'+i+'" style="width:auto">'+[10,15,20,30,60].map(function(s){return '<option value="'+s+'"'+(q.t===s?" selected":"")+'>'+s+' seconds</option>'}).join("")+'</select></div></div>';
+  });
+  h+='<div class="row"><button class="ghost" onclick="addQ()">Add question</button><button onclick="saveQuiz()">Save quiz</button><button class="ghost" onclick="home()">Cancel</button></div>';
+  app.innerHTML=h;
+}
+function addQ(){sync();draft.questions.push(blankQ());builder()}
+function rmQ(i){sync();draft.questions.splice(i,1);builder()}
+function saveQuiz(){
+  sync();
+  if(!draft.title.trim()){alert("Give your quiz a title.");return}
+  for(var i=0;i<draft.questions.length;i++){
+    var q=draft.questions[i];
+    if(!q.q.trim()||q.o.some(function(o){return !o.trim()})){alert("Question "+(i+1)+" needs a question and all 4 answers.");return}
+  }
+  var z={id:draft.id||String(Date.now()),title:draft.title.trim(),questions:draft.questions};
+  if(draft.idx<0)quizzes.push(z);else quizzes[draft.idx]=z;
+  save();home();
+}
+
+/* play */
+function play(i){
+  var z=quizzes[i];
+  if(!z.questions.length)return;
+  game={z:z,n:0,score:0,correct:0};
+  question();
+}
+function question(){
+  var q=game.z.questions[game.n];
+  game.start=Date.now();game.locked=false;game.total=q.t*1000;
+  var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(game.n+1)+' of '+game.z.questions.length+'</span><b>'+game.score+' pts</b></div>'+
+  '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
+  q.o.forEach(function(o,k){h+='<button class="ans c'+k+'" id="a'+k+'" onclick="answer('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
+  h+='</div><div id="fb"></div>';
+  app.innerHTML=h;
+  clearInterval(timer);
+  timer=setInterval(function(){
+    var left=game.total-(Date.now()-game.start);
+    document.getElementById("fill").style.width=Math.max(0,left/game.total*100)+"%";
+    if(left<=0)answer(-1);
+  },100);
+}
+function answer(k){
+  if(game.locked)return;game.locked=true;clearInterval(timer);
+  var q=game.z.questions[game.n],used=Math.min(Date.now()-game.start,game.total);
+  var ok=k===q.c,pts=ok?Math.round(1000*(1-(used/game.total)/2)):0;
+  game.score+=pts;if(ok)game.correct++;
+  for(var j=0;j<4;j++){var b=document.getElementById("a"+j);b.disabled=true;if(j===q.c)b.classList.add("right")}
+  var last=game.n===game.z.questions.length-1;
+  document.getElementById("fb").innerHTML='<div class="fb">'+(ok?"Correct! +"+pts:(k<0?"Time’s up!":"Not quite."))+'</div><div class="center"><button onclick="next()">'+(last?"See results":"Next question")+'</button></div>';
+}
+function next(){game.n++;if(game.n>=game.z.questions.length)finish();else question()}
+function finish(){
+  var pct=Math.round(game.correct/game.z.questions.length*100);
+  app.innerHTML=header()+'<div class="card center"><h2>'+esc(game.z.title)+'</h2><p class="sub">Final score</p><div class="score">'+game.score+'</div>'+
+  '<p>'+game.correct+' of '+game.z.questions.length+' correct ('+pct+'%)</p><div class="row" style="justify-content:center"><button onclick="play('+quizzes.indexOf(game.z)+')">Play again</button><button class="ghost" onclick="home()">Back to quizzes</button></div></div>';
+}
+home();
+</script>
+</body>
+</html>
