@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
 :root{--bg:#f4f3fb;--ink:#1d1b3a;--card:#fff;--line:#d9d6ee;--accent:#5b3df5;--mut:#6b6890;--a0:#e5384f;--a1:#2273e6;--a2:#e8a30c;--a3:#1fa463}
 @media (prefers-color-scheme:dark){:root{--bg:#14122b;--ink:#f1efff;--card:#201d42;--line:#3a366b;--accent:#8a73ff;--mut:#a9a5d6}}
@@ -48,6 +49,16 @@ label.small{font-size:.85rem;color:var(--mut)}
 .podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:20px 0}
 .podium div{flex:1;max-width:160px;text-align:center;border-radius:12px 12px 0 0;padding:10px 6px;color:#fff;font-weight:800;background:var(--accent)}
 .podium small{display:block;font-weight:500}
+.chip{animation:pop .3s}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.big{font-size:clamp(3rem,12vw,5rem);font-weight:800;text-align:center;color:var(--accent);animation:pop .4s;margin:30px 0}
+.ans:active{transform:scale(.97)}
+.ans .n{margin-left:auto;font-size:1.5rem;font-weight:800}
+.podium div{animation:rise .8s ease-out backwards}
+@keyframes rise{from{transform:translateY(120px);opacity:0}}
+.cf{display:block;position:fixed;top:-14px;width:10px;height:14px;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -68,7 +79,13 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&am
 var app=document.getElementById("app");
 var draft=null,game=null,timer=null,sb=null,user=null,booting=true,authOpen=false,ch=null,H=null,P=null,ME=Math.random().toString(36).slice(2,10);
 if(window.supabase)sb=supabase.createClient(SB_URL,SB_KEY);
-function header(){return '<div class="logo" onclick="home()">Quiz<i>an</i></div>'}
+var muted=false;try{muted=localStorage.getItem("quizan.muted")==="1"}catch(e){}
+var AC=null;
+function tone(seq){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var t0=AC.currentTime;seq.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t0+n[1]);g.gain.exponentialRampToValueAtTime(.2,t0+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+n[1]+n[2]);o.connect(g);g.connect(AC.destination);o.start(t0+n[1]);o.stop(t0+n[1]+n[2]+.05)})}catch(e){}}
+var SND={join:[[660,0,.12],[880,.1,.15]],start:[[523,0,.12],[659,.12,.12],[784,.24,.2]],ok:[[659,0,.12],[880,.12,.25]],bad:[[220,0,.25],[165,.2,.3]],win:[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]]};
+function toggleMute(){muted=!muted;try{localStorage.setItem("quizan.muted",muted?"1":"0")}catch(e){}var b=document.getElementById("mb");if(b)b.textContent=muted?"🔇":"🔊"}
+function confetti(){var c=["#e5384f","#2273e6","#e8a30c","#1fa463","#5b3df5"],h="";for(var i=0;i<50;i++)h+='<i class="cf" style="left:'+Math.random()*100+'vw;background:'+c[i%5]+';animation-duration:'+(2+Math.random()*2)+'s;animation-delay:'+Math.random()+'s"></i>';var d=document.createElement("div");d.innerHTML=h;document.body.appendChild(d);setTimeout(function(){d.remove()},5500)}
+function header(){return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><button class="ghost" style="margin-left:auto" id="mb" onclick="toggleMute()" aria-label="Toggle sound">'+(muted?"🔇":"🔊")+'</button></div>'}
 function leave(){clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null}
 
 /* ---------- home & builder ---------- */
@@ -230,20 +247,31 @@ function hostLive(i){
   H={z:quizzes[i],pin:pin,n:-1,scores:{},players:[],ans:{},open:false};
   if(!connect(pin,"host"))return;
   var url=location.origin+location.pathname+"?pin="+pin;
-  app.innerHTML=header()+'<div class="card center"><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
-  '<p class="sub small">Or open <b>'+esc(url)+'</b></p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
+  app.innerHTML=header()+'<div class="card center"><h2>'+esc(H.z.title)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
+  '<div id="qr" style="width:170px;margin:8px auto;background:#fff;padding:8px;border-radius:10px"></div><p class="sub small">Or scan the code to join</p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
   '<div class="row" style="justify-content:center;margin-top:16px"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div>';
+  try{var qr=qrcode(0,"M");qr.addData(url);qr.make();document.getElementById("qr").innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
 }
 function hostSync(pl){
   H.players=pl;
   var c=document.getElementById("cnt");
-  if(c&&H.n<0){c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
+  if(c&&H.n<0){if(pl.length>(H.prev||0))tone(SND.join);H.prev=pl.length;c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
 }
 function hostNext(){
+  if(H.busy)return;
   H.n++;
   if(H.n>=H.z.questions.length)return hostEnd();
+  H.busy=true;H.open=false;
+  send({t:"w",n:H.n+1});
+  app.innerHTML=header()+'<p class="sub center">Question '+(H.n+1)+' of '+H.z.questions.length+'</p><div class="big">Get ready</div>';
+  tone(SND.start);
+  setTimeout(hostAsk,2000);
+}
+function hostAsk(){
+  if(!H)return;
+  H.busy=false;
   var q=H.z.questions[H.n];
-  H.ans={};H.open=true;H.start=Date.now();H.total=q.t*1000;
+  H.counts=[0,0,0,0];H.ans={};H.open=true;H.start=Date.now();H.total=q.t*1000;
   send({t:"q",q:q.q,o:q.o,s:q.t});
   var h=header()+'<div class="row"><span class="grow sub" style="margin:0">Question '+(H.n+1)+' of '+H.z.questions.length+'</span><b><span id="ac">0</span>/'+H.players.length+' answered</b></div>'+
   '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
@@ -260,6 +288,7 @@ function hostMsg(p){
   if(p.t!=="a"||!H.open||H.ans[p.id]!==undefined)return;
   var q=H.z.questions[H.n],ms=Math.max(0,Math.min(+p.ms||0,H.total));
   var pts=p.k===q.c?Math.round(1000*(1-(ms/H.total)/2)):0;
+  if(p.k>=0&&p.k<4)H.counts[p.k]++;
   H.ans[p.id]=pts;H.scores[p.id]=(H.scores[p.id]||0)+pts;
   var a=document.getElementById("ac");if(a)a.textContent=Object.keys(H.ans).length;
 }
@@ -274,7 +303,7 @@ function hostReveal(){
   var q=H.z.questions[H.n],st=standings(),last=H.n===H.z.questions.length-1;
   send({t:"r",c:q.c,res:st.res});
   var h=header()+'<h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
-  q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'</div>'});
+  q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'<span class="n">'+H.counts[k]+'</span></div>'});
   app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><button onclick="hostNext()">'+(last?"Show podium":"Next question")+'</button></div>';
 }
 function hostEnd(){
@@ -282,6 +311,7 @@ function hostEnd(){
   send({t:"e",res:st.res});
   var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
   app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="home()">Back to quizzes</button></div>';
+  tone(SND.win);confetti();
 }
 
 /* ---------- live: player ---------- */
@@ -308,7 +338,8 @@ function playerSync(hs){
 function wait(t,s){app.innerHTML=header()+'<div class="card center"><h2>'+t+'</h2><p class="sub">'+s+'</p><button class="ghost" onclick="home()">Leave game</button></div>'}
 function playerMsg(p){
   if(!P)return;
-  if(p.t==="q"){
+  if(p.t==="w"){app.innerHTML=header()+'<div class="card center"><p class="sub">Question '+p.n+'</p><div class="big">Get ready</div></div>'}
+  else if(p.t==="q"){
     P.start=Date.now();P.locked=false;
     var h=header()+'<p class="sub center">Pick your answer</p><div class="grid">';
     p.o.forEach(function(o,k){h+='<button class="ans c'+k+'" onclick="pAns('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
@@ -316,15 +347,15 @@ function playerMsg(p){
   }else if(p.t==="r"){
     var r=p.res[ME];
     if(!r){wait("Next question coming up","You joined during a question.");return}
-    var ok=r[0]>0;
+    var ok=r[0]>0;tone(ok?SND.ok:SND.bad);
     app.innerHTML=header()+'<div class="card center"><div class="fb" style="color:'+(ok?'var(--a3)':'var(--a0)')+'">'+(ok?"Correct! +"+r[0]:"Not this time")+'</div><p>Score: <b>'+r[1]+'</b></p><p class="sub">You’re in place #'+r[2]+'</p></div>';
   }else if(p.t==="e"){
-    var f=p.res[ME]||[0,0,"-"];
+    var f=p.res[ME]||[0,0,"-"];tone(SND.win);if(f[2]===1)confetti();
     app.innerHTML=header()+'<div class="card center"><h2>Game over</h2><div class="score">#'+f[2]+'</div><p>Final score: <b>'+f[1]+'</b></p><button onclick="home()">Done</button></div>';
   }
 }
 function pAns(k){
-  if(P.locked)return;P.locked=true;
+  if(P.locked)return;P.locked=true;if(navigator.vibrate)navigator.vibrate(30);
   send({t:"a",id:ME,k:k,ms:Date.now()-P.start});
   app.innerHTML=header()+'<div class="card center"><h2>Answer locked in</h2><p class="sub">Waiting for the others…</p></div>';
 }
