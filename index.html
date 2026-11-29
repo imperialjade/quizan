@@ -78,6 +78,28 @@ button.off{opacity:.4;text-decoration:line-through}
 #bg.on{opacity:.3}
 #pcredit{display:none;position:fixed;right:8px;bottom:calc(var(--cb,0px) + 8px);max-width:62vw;padding:3px 10px;font-size:.7rem;line-height:1.3;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;z-index:6}
 #pcredit a{color:var(--accent)}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.hero{position:relative;text-align:center;padding:34px 0 26px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 15% 25%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 35%,color-mix(in srgb,var(--a1) 20%,transparent),transparent 40%)}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);letter-spacing:-.03em;line-height:1.03;margin:14px 0}
+.hl{color:var(--accent)}
+.eyebrow{display:inline-block;background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-size:.85rem;color:var(--mut);font-weight:700}
+.lead{max-width:560px;margin:0 auto 22px;color:var(--mut);font-size:1.1rem}
+.joinbox{display:flex;gap:8px;max-width:420px;margin:0 auto 6px;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:16px}
+.joinbox input{border:0;background:transparent;font-size:1.2rem;text-align:center;letter-spacing:.15em;font-weight:800}
+.sec{font-size:1.6rem;margin:44px 0 14px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.act h3{margin:0}.act p{margin:0;color:var(--mut)}.act .ic{font-size:2.2rem;line-height:1}
+.act.soon{opacity:.6;border-style:dashed}
+.badge{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
+.foot{text-align:center;color:var(--mut);margin-top:50px;font-size:.9rem}
+.pw{display:flex;gap:8px}.pw input{flex:1}
+.gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.or{text-align:center;color:var(--mut);margin:12px 0;font-size:.85rem}
+.link{background:none;color:var(--accent);padding:0;border:0;text-decoration:underline;font-weight:700;font-size:inherit}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;min-height:240px;padding:14px;line-height:1.1}
+.wd{font-weight:800;cursor:pointer}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -100,6 +122,7 @@ function save(){if(user)return;try{localStorage.setItem("quizan.quizzes",JSON.st
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var app=document.getElementById("app");
 var draft=null,game=null,timer=null,sb=null,user=null,booting=true,authOpen=false,ch=null,H=null,P=null,ME=Math.random().toString(36).slice(2,10);
+var isRecovery=location.hash.indexOf("type=recovery")>=0;
 if(window.supabase)sb=supabase.createClient(SB_URL,SB_KEY);
 var muted=false;try{muted=localStorage.getItem("quizan.muted")==="1"}catch(e){}
 var AC=null;
@@ -120,7 +143,7 @@ function avOf(u){var a=u&&u.user_metadata&&u.user_metadata.avatar;return AV.inde
 function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
-function header(){return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
+function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
 function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
@@ -299,11 +322,92 @@ function pickTrack(i){
 }
 function pickLoop(){if(!H)return;H.track=null;setTrack(null);sendTrack(true);document.getElementById("mcur").innerHTML=curLabel()}
 
-/* ---------- home & builder ---------- */
+/* ---------- landing page ---------- */
+var ACTS=[
+{i:"❓",n:"Live quiz",d:"Fast questions with points, leaderboards and a podium.",b:"Create a quiz",f:"library()"},
+{i:"☁️",n:"Word cloud",d:"Ask one question and watch everyone’s answers grow into a live cloud.",b:"Start a word cloud",f:"wcSetup()"},
+{i:"📊",n:"Live poll",d:"Quick votes with instant results."},
+{i:"💬",n:"Q&A board",d:"Collect and upvote questions from the room."},
+{i:"🎡",n:"Spin the wheel",d:"Pick names or topics at random."}
+];
 function home(){
   leave();authOpen=false;
+  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
+  var acts=ACTS.map(function(a){return a.f?`<div class="act"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><button onclick="${a.f}">${a.b}</button></div>`:`<div class="act soon"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><span class="badge">Coming soon</span></div>`}).join("");
+  var steps=[["1. Create","Build a quiz or ask a question in under a minute."],["2. Share","Show the PIN or QR code. Players join from any phone."],["3. Play live","Watch answers and scores update in real time."]].map(function(x){return `<div class="act"><h3>${x[0]}</h3><p>${x[1]}</p></div>`}).join("");
+  var feats=[["🎨","Eight themes","From corporate to ocean, with matching photo backgrounds."],["🎵","Background music","Pick tracks from Audius or use the built-in loop."],["🦊","Avatars","Players choose a profile picture. No account needed."]].map(function(x){return `<div class="act"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`}).join("");
+  app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 8px"></p><button class="ghost" onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Hosting? Create an activity</button></section>`+
+  `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div><div class="foot">Quizan. One home for live activities.</div>`;
+  app.style.maxWidth="1040px";
+  document.getElementById("hp").addEventListener("keydown",function(e){if(e.key==="Enter")quickJoin()});
+}
+function quickJoin(){
+  var pin=document.getElementById("hp").value.trim();
+  if(!/^\d{6}$/.test(pin)){document.getElementById("hperr").textContent="Enter the 6-digit game PIN.";return}
+  J={pin:pin,name:(user&&user.user_metadata&&user.user_metadata.name)||""};joinScreen();
+}
+
+/* ---------- word cloud ---------- */
+var WCL=[];
+function wcSetup(){
+  leave();
+  app.innerHTML=header()+'<div class="card"><h2>Word cloud</h2><p class="sub" style="margin:0 0 12px">Ask one open question. Everyone answers with short words, and a live cloud grows on your screen.</p><label class="small" for="wp">Your question</label><input type="text" id="wp" maxlength="120" placeholder="e.g. One word to describe your Monday"><div style="height:10px"></div><label class="small" for="wm">Words per person</label><select id="wm" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><div class="row" style="margin-top:14px"><button onclick="hostWC()">Start</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err" style="color:var(--a0)"></p></div>';
+}
+function hostWC(){
+  var p=document.getElementById("wp").value.trim(),m=+document.getElementById("wm").value;
+  if(!p){msg("Type your question first.");return}
+  var pin=String(Math.floor(100000+Math.random()*900000));
+  leave();unlockAudio();musicStart();
+  H={kind:"wc",prompt:p,max:m,open:true,words:{},byPlayer:{},hidden:{},players:[],pin:pin,theme:lastTheme(),bgs:{},bg:null};
+  applyTheme(H.theme,null);fetchBg(H.theme);
+  if(!connect(pin,"host",null,null,"wc"))return;
+  var url=location.origin+location.pathname+"?pin="+pin;
+  app.innerHTML=header()+'<h2 class="q" style="margin-bottom:8px">'+esc(p)+'</h2><p class="center sub" style="margin:0 0 10px">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN <b style="color:var(--accent);font-size:1.4em;letter-spacing:.08em">'+pin+'</b></p><div class="card"><div class="cloud" id="cloud"></div></div><div class="row" style="justify-content:center;margin-bottom:14px"><span class="chip" id="wcn"></span><button class="ghost" id="wct" onclick="wcToggle()">Close submissions</button><button class="ghost" onclick="wcClear()">Clear all</button><button class="danger" onclick="endGame()">End</button></div><div class="card center"><div id="qr" onclick="qrZoom()"></div><p class="sub small">Scan to join. Tap the code to enlarge it. Tap a word in the cloud to remove it.</p></div>'+themeCard()+musicCard();
+  try{drawQR(url)}catch(e){}
+  var bq=document.getElementById("bq");if(bq)bq.addEventListener("keydown",function(e){if(e.key==="Enter")searchBg()});
+  wcRender();
+}
+function sendWC(){if(H&&H.kind==="wc")send({t:"wc",p:H.prompt,m:H.max,o:H.open})}
+function wcRender(){
+  var el=document.getElementById("cloud");if(!el||!H)return;
+  var ks=Object.keys(H.words).filter(function(k){return !H.hidden[k]}).sort(function(a,b){return H.words[b]-H.words[a]}),tot=0;
+  WCL=ks;var mx=ks.length?H.words[ks[0]]:1;
+  for(var k in H.words)tot+=H.words[k];
+  el.innerHTML=ks.length?ks.map(function(w,i){return '<span class="wd" style="font-size:'+(18+Math.round(54*Math.sqrt(H.words[w]/mx)))+'px;color:var(--a'+(i%5)+')" title="Click to remove" onclick="wcHide('+i+')">'+esc(w)+'</span>'}).join(""):'<span class="sub">Waiting for answers…</span>';
+  var n=document.getElementById("wcn");if(n)n.textContent=H.players.length+" players, "+tot+" words";
+}
+function wcHide(i){if(H&&WCL[i]){H.hidden[WCL[i]]=1;wcRender()}}
+function wcToggle(){H.open=!H.open;sendWC();document.getElementById("wct").textContent=H.open?"Close submissions":"Reopen submissions"}
+function wcClear(){if(H&&confirm("Clear all words?")){H.words={};H.hidden={};H.byPlayer={};send({t:"wr"});wcRender()}}
+function wcMsg(p){
+  if(p.t!=="ww"||!H.open)return;
+  var id=String(p.id||"");
+  if(!H.players.some(function(x){return x.id===id}))return;
+  var w=String(p.w||"").toLowerCase().replace(/\s+/g," ").trim().slice(0,24),n=H.byPlayer[id]||0;
+  if(n<H.max&&/^[\p{L}\p{N}][\p{L}\p{N} '’\-]*$/u.test(w)){H.words[w]=(H.words[w]||0)+1;H.byPlayer[id]=n+1;wcRender()}
+  send({t:"wa",id:id,n:H.max-(H.byPlayer[id]||0)});
+}
+function wcPlayer(){
+  var w=P&&P.wc;if(!w)return;
+  if(!document.getElementById("wi")){
+    app.innerHTML=header()+'<div class="card center"><h2>'+esc(w.p)+'</h2><input type="text" id="wi" maxlength="24" placeholder="Type a word or short phrase"><div style="height:10px"></div><button id="wsend" onclick="wcSend()">Send</button><p id="wl" class="sub" style="margin:12px 0 0"></p></div>';
+    document.getElementById("wi").addEventListener("keydown",function(e){if(e.key==="Enter")wcSend()});
+  }
+  var ok=w.o&&P.left>0;
+  document.getElementById("wsend").disabled=!ok;document.getElementById("wi").disabled=!ok;
+  document.getElementById("wl").textContent=!w.o?"Submissions are closed.":(P.left>0?"You can send "+P.left+" more.":"You’ve sent all your words. Thank you!");
+}
+function wcSend(){
+  var i=document.getElementById("wi"),v=i.value.trim();
+  if(!v||!P||!P.wc||!P.wc.o||P.left<=0)return;
+  send({t:"ww",id:ME,w:v});P.left--;i.value="";if(navigator.vibrate)navigator.vibrate(30);wcPlayer();
+}
+
+/* ---------- home & builder ---------- */
+function library(){
+  leave();authOpen=false;
   var h=header()+'<div class="row" style="margin:0 0 6px"><span class="grow sub" style="margin:0">'+(user?(avOf(user)||'🙂')+' Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="profileScreen()">Edit profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
-  h+='<p class="sub">Make a quiz. Host it live. Everyone joins from their phone.</p>';
+  h+='<h2 style="margin:16px 0 10px">My quizzes</h2>';
   h+='<div class="row" style="margin-bottom:16px"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
   if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
   quizzes.forEach(function(z,i){
@@ -315,7 +419,7 @@ function home(){
 async function del(i){
   if(!confirm("Delete this quiz?"))return;
   if(user){var r=await sb.from("quizzes").delete().eq("id",quizzes[i].id);if(r.error){alert("Could not delete: "+r.error.message);return}}
-  quizzes.splice(i,1);save();home();
+  quizzes.splice(i,1);save();library();
 }
 function blankQ(){return {q:"",o:["","","",""],c:0,t:20}}
 function newQuiz(){draft={idx:-1,title:"",questions:[blankQ()]};builder()}
@@ -342,7 +446,7 @@ function builder(){
     if(q.o.length<MAX_OPTS)h+='<div class="opt"><button type="button" class="ghost" onclick="addOpt('+i+')">Add answer</button><span class="small">'+q.o.length+' of '+MAX_OPTS+' answers (free plan limit)</span></div>';
     h+='<div class="opt"><label class="small" for="t'+i+'">Time</label><select id="t'+i+'" style="width:auto">'+[10,15,20,30,60].map(function(s){return '<option value="'+s+'"'+(q.t===s?" selected":"")+'>'+s+' seconds</option>'}).join("")+'</select></div></div>';
   });
-  h+='<div class="row"><button class="ghost" onclick="addQ()">Add question</button><button onclick="saveQuiz()">Save quiz</button><button class="ghost" onclick="home()">Cancel</button></div>';
+  h+='<div class="row"><button class="ghost" onclick="addQ()">Add question</button><button onclick="saveQuiz()">Save quiz</button><button class="ghost" onclick="library()">Cancel</button></div>';
   app.innerHTML=h;
 }
 function addQ(){sync();draft.questions.push(blankQ());builder()}
@@ -368,7 +472,7 @@ async function saveQuiz(){
     if(draft.idx<0)quizzes.push(z);else quizzes[draft.idx]=z;
     save();
   }
-  home();
+  library();
 }
 
 /* ---------- accounts ---------- */
@@ -385,24 +489,61 @@ async function loadQuizzes(){
     else{quizzes=quizzes.concat(ins.data);try{localStorage.removeItem("quizan.quizzes")}catch(e){}}
   }
 }
-function authScreen(){
+var GOOGLE_ON=false;
+function pwField(id,lab,ac){return '<label class="small" for="'+id+'">'+lab+'</label><div class="pw"><input type="password" id="'+id+'" autocomplete="'+ac+'"><button type="button" class="ghost" onclick="togglePw(this)">Show</button></div>'}
+function togglePw(b){var i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}
+function gBtn(){return GOOGLE_ON?'<button type="button" class="gbtn" onclick="googleIn()">Continue with Google</button><div class="or">or use your email</div>':''}
+function msg(t,ok){var e=document.getElementById("err");if(e){e.style.color=ok?"var(--a3)":"var(--a0)";e.textContent=t}}
+async function googleIn(){var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(r.error)msg(r.error.message)}
+function authScreen(){signInScreen()}
+function signInScreen(){
+  if(!sb){alert("Could not load the account library. Check your internet connection.");return}
+  leave();authOpen=true;
+  app.innerHTML=header()+'<div class="card"><h2>Log in</h2>'+gBtn()+'<label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:10px"></div>'+pwField("pw","Password","current-password")+
+  '<div class="row" style="margin-top:14px"><button onclick="doSignIn()">Log in</button><button class="ghost" onclick="home()">Back</button></div><p class="small" style="margin:12px 0 0"><button class="link" onclick="forgotScreen()">Forgot password?</button></p><p class="small" id="err"></p><p class="small">New to Quizan? <button class="link" onclick="signUpScreen()">Create an account</button></p></div>';
+}
+function signUpScreen(){
   if(!sb){alert("Could not load the account library. Check your internet connection.");return}
   leave();authOpen=true;curAv=randAv();
-  app.innerHTML=header()+'<div class="card"><h2>Log in or sign up</h2><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email">'+
-  '<div style="height:10px"></div><label class="small" for="pw">Password (at least 6 characters)</label><input type="password" id="pw" autocomplete="current-password">'+
-  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Avatar for a new account</p>'+avGrid()+
-  '<div class="row" style="margin-top:14px"><button onclick="doAuth(\'in\')">Log in</button><button class="ghost" onclick="doAuth(\'up\')">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Create your account</h2>'+gBtn()+'<label class="small" for="dn">Display name</label><input type="text" id="dn" maxlength="15" autocomplete="nickname"><div style="height:10px"></div><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:10px"></div>'+pwField("pw","Password (at least 6 characters)","new-password")+
+  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Choose an avatar</p>'+avGrid()+'<div class="row" style="margin-top:14px"><button onclick="doSignUp()">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err"></p><p class="small">Already have an account? <button class="link" onclick="signInScreen()">Log in</button></p></div>';
 }
-async function doAuth(mode){
-  var em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value,err=document.getElementById("err");
-  err.style.color="var(--a0)";
-  if(!em||pw.length<6){err.textContent="Enter your email and a password of at least 6 characters.";return}
-  err.style.color="var(--mut)";err.textContent="Working…";
-  var r;
-  if(mode==="in")r=await sb.auth.signInWithPassword({email:em,password:pw});
-  else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{avatar:curAv}}});
-  if(r.error){err.style.color="var(--a0)";err.textContent=r.error.message;return}
-  if(mode==="up"&&!r.data.session){err.textContent="Check your email and click the confirmation link, then log in."}
+async function doSignIn(){
+  var em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value;
+  if(!em||!pw){msg("Enter your email and password.");return}
+  msg("Working…",1);
+  var r=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error)msg(r.error.message);
+}
+async function doSignUp(){
+  var em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value,nm=document.getElementById("dn").value.trim();
+  if(!em||pw.length<6){msg("Enter your email and a password of at least 6 characters.");return}
+  msg("Working…",1);
+  var r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{avatar:curAv,name:nm}}});
+  if(r.error){msg(r.error.message);return}
+  if(!r.data.session)msg("Check your email and click the confirmation link, then log in.",1);
+}
+function forgotScreen(){
+  leave();authOpen=true;
+  app.innerHTML=header()+'<div class="card"><h2>Reset your password</h2><p class="sub" style="margin:0 0 12px">Enter your email and we’ll send you a link to choose a new password.</p><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div class="row" style="margin-top:14px"><button onclick="doForgot()">Send reset link</button><button class="ghost" onclick="signInScreen()">Back</button></div><p class="small" id="err"></p></div>';
+}
+async function doForgot(){
+  var em=document.getElementById("em").value.trim();
+  if(!em){msg("Enter your email.");return}
+  msg("Working…",1);
+  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  if(r.error)msg(r.error.message);else msg("If an account exists for that email, a reset link is on its way.",1);
+}
+function recoveryScreen(){
+  app.innerHTML=header()+'<div class="card"><h2>Choose a new password</h2>'+pwField("rp1","New password (at least 6 characters)","new-password")+'<div style="height:10px"></div>'+pwField("rp2","Confirm new password","new-password")+'<div class="row" style="margin-top:14px"><button onclick="doRecover()">Save password</button></div><p class="small" id="err"></p></div>';
+}
+async function doRecover(){
+  var a=document.getElementById("rp1").value,b=document.getElementById("rp2").value;
+  if(a.length<6){msg("Use at least 6 characters.");return}
+  if(a!==b){msg("The two passwords don’t match.");return}
+  var r=await sb.auth.updateUser({password:a});
+  if(r.error){msg(r.error.message);return}
+  msg("Password updated.",1);setTimeout(home,1200);
 }
 function profileScreen(){
   leave();curAv=avOf(user)||AV[0];
@@ -418,7 +559,7 @@ async function saveProfile(){
 async function logout(){await sb.auth.signOut();user=null;await loadQuizzes();home()}
 
 /* ---------- solo play ---------- */
-function quitSolo(){if(confirm("Quit this quiz? Your progress will be lost."))home()}
+function quitSolo(){if(confirm("Quit this quiz? Your progress will be lost."))library()}
 function play(i){leave();musicStart();game={z:quizzes[i],n:0,score:0,correct:0};question()}
 function question(){
   var q=game.z.questions[game.n];
@@ -447,21 +588,21 @@ function nextSolo(){game.n++;if(game.n>=game.z.questions.length)finishSolo();els
 function finishSolo(){musicStop();
   var pct=Math.round(game.correct/game.z.questions.length*100);
   app.innerHTML=header()+'<div class="card center"><h2>'+esc(game.z.title)+'</h2><p class="sub">Final score</p><div class="score">'+game.score+'</div>'+
-  '<p>'+game.correct+' of '+game.z.questions.length+' correct ('+pct+'%)</p><div class="row" style="justify-content:center"><button onclick="play('+quizzes.indexOf(game.z)+')">Play again</button><button class="ghost" onclick="home()">Back to quizzes</button></div></div>';
+  '<p>'+game.correct+' of '+game.z.questions.length+' correct ('+pct+'%)</p><div class="row" style="justify-content:center"><button onclick="play('+quizzes.indexOf(game.z)+')">Play again</button><button class="ghost" onclick="library()">Back to quizzes</button></div></div>';
 }
 
 /* ---------- live: shared ---------- */
-function connect(pin,role,name,av){
+function connect(pin,role,name,av,kind){
   if(!window.supabase){alert("Could not load the live-game library. Check your internet connection.");return false}
   if(!sb)sb=supabase.createClient(SB_URL,SB_KEY);
   ch=sb.channel("quizan-"+pin,{config:{broadcast:{self:false},presence:{key:ME}}});
   ch.on("broadcast",{event:"g"},function(m){role==="host"?hostMsg(m.payload):playerMsg(m.payload)});
   ch.on("presence",{event:"sync"},function(){
-    var st=ch.presenceState(),pl=[],hs=false;
-    for(var k in st){var m=st[k][0];if(m.role==="host")hs=true;else pl.push({id:k,name:m.name,av:AV.indexOf(m.av)>=0?m.av:"🙂"})}
-    if(role==="host")hostSync(pl);else playerSync(hs);
+    var st=ch.presenceState(),pl=[],hs=false,hk="";
+    for(var k in st){var m=st[k][0];if(m.role==="host"){hs=true;hk=m.kind||""}else pl.push({id:k,name:m.name,av:AV.indexOf(m.av)>=0?m.av:"🙂"})}
+    if(role==="host")hostSync(pl);else playerSync(hs,hk);
   });
-  ch.subscribe(function(s){if(s==="SUBSCRIBED")ch.track({role:role,name:name||"host",av:av||""})});
+  ch.subscribe(function(s){if(s==="SUBSCRIBED")ch.track({role:role,name:name||"host",av:av||"",kind:kind||""})});
   return true;
 }
 function send(p){if(ch)ch.send({type:"broadcast",event:"g",payload:p})}
@@ -500,6 +641,7 @@ function drawQR(url){
 }
 function hostSync(pl){
   H.players=pl;sendTrack();sendTheme();
+  if(H.kind==="wc"){sendWC();wcRender();return}
   var c=document.getElementById("cnt");
   if(c&&H.n<0){if(pl.length>(H.prev||0))tone(SND.join);H.prev=pl.length;c.textContent=pl.length;document.getElementById("plist").innerHTML=pl.map(function(p){return '<span class="chip">'+p.av+' '+esc(p.name)+'</span>'}).join("");document.getElementById("go").disabled=!pl.length}
 }
@@ -531,6 +673,7 @@ function hostAsk(){
   },100);
 }
 function hostMsg(p){
+  if(H.kind==="wc"){wcMsg(p);return}
   if(p.t!=="a"||!H.open||H.ans[p.id]!==undefined)return;
   var q=H.z.questions[H.n],ms=Math.max(0,Math.min(+p.ms||0,H.total));
   var pts=p.k===q.c?Math.round(1000*(1-(ms/H.total)/2)):0;
@@ -556,7 +699,7 @@ function hostEnd(){
   var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[150,190,120];
   send({t:"e",res:st.res});
   var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
-  app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="home()">Back to quizzes</button></div>';
+  app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="library()">Back to quizzes</button></div>';
   tone(SND.win);confetti();musicStop();
 }
 
@@ -590,6 +733,9 @@ function playerSync(hs){
 function wait(t,s){app.innerHTML=header()+'<div class="card center"><h2>'+t+'</h2><p class="sub">'+s+'</p><button class="ghost" onclick="home()">Leave game</button></div>'}
 function playerMsg(p){
   if(!P)return;
+  if(p.t==="wc"){var f=!P.wc;P.wc={p:String(p.p||"").slice(0,120),m:+p.m||1,o:!!p.o};if(f)P.left=P.wc.m;wcPlayer();return}
+  if(p.t==="wa"){if(p.id===ME){P.left=+p.n||0;wcPlayer()}return}
+  if(p.t==="wr"){if(P.wc){P.left=P.wc.m;wcPlayer()}return}
   if(p.t==="th"){applyTheme(validTheme(p.id),validBg(p.bg));return}
   if(p.t==="m"){setTrack(validTrack(p.tr));return}
   if(p.t==="w"){app.innerHTML=header()+'<div class="card center"><p class="sub">Question '+p.n+'</p><div class="big">Get ready</div></div>'}
@@ -623,6 +769,7 @@ if(sb){
       var nu=session?session.user:null,changed=(nu&&nu.id)!==(user&&user.id);
       user=nu;
       if(changed||booting)await loadQuizzes();
+      if(ev==="PASSWORD_RECOVERY"||(booting&&isRecovery)){booting=false;if(!document.getElementById("rp1"))recoveryScreen();return}
       if(booting){booting=false;if(!pinParam)home()}
       else if(changed&&authOpen)home();
     },0);
