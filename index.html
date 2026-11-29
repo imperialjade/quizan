@@ -118,6 +118,15 @@ details.card summary{cursor:pointer;font-weight:800}
 #qrov svg{width:min(92vw,92vh);height:auto}
 @media(max-width:520px){.card,.act,.joinbox,#credit,#pcredit{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
 @media(prefers-reduced-transparency:reduce){.card,.act,.joinbox,#credit,#pcredit{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1c1a3a}}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.wgrid{grid-template-columns:1fr}}
+#wc{width:min(100%,560px);height:auto;aspect-ratio:1/1;display:block;margin:0 auto}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:4px;border:2px solid rgba(255,255,255,.6);vertical-align:middle}
+#wwin{position:fixed;inset:0;z-index:60;background:rgba(5,4,15,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#wwin .card{max-width:520px;width:100%;text-align:center}
+.wname{font-size:clamp(2rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em;word-break:break-word;line-height:1.1;margin:8px 0 14px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl{margin:8px 0 0;padding-left:22px;max-height:220px;overflow:auto}
+.opt2{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.opt2 input{margin-top:4px;accent-color:var(--accent)}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -387,13 +396,191 @@ async function wcIdeas(){
 }
 function wcPick(i){document.getElementById("wp").value=WCI[i]||""}
 
+/* ---------- spin wheel (lucky draw) ---------- */
+var W=null,DEFPAL=["#e53935","#43a047","#1e88e5","#fdd835"],TAU=Math.PI*2;
+function wInit(){
+  if(W)return;
+  W={names:[],winners:[],removed:[],img:null,pal:null,mode:"keep",angle:0,spinning:false,pend:-1,idx:-1,tk:0};
+  try{var o=JSON.parse(localStorage.getItem("quizan.wheel")||"null");if(o){W.names=(o.names||[]).map(String).slice(0,500);W.mode=o.mode==="remove"?"remove":"keep"}}catch(e){}
+}
+function wSave(){try{localStorage.setItem("quizan.wheel",JSON.stringify({names:W.names,mode:W.mode}))}catch(e){}}
+function rnd(n){return crypto.getRandomValues(new Uint32Array(1))[0]%n}
+function hex2(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function inkFor(h){var c=hex2(h);return (c[0]*299+c[1]*587+c[2]*114)/1000>150?"#1d1b3a":"#ffffff"}
+function wheelScreen(){
+  leave();wInit();
+  app.innerHTML=header()+'<div class="wgrid"><div class="card center"><canvas id="wc" width="900" height="900" role="img" aria-label="Spin wheel"></canvas><div class="row" style="justify-content:center;margin-top:12px"><button id="wspin" onclick="wSpin()">Spin the wheel</button></div></div>'+
+  '<div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Names</h3><span class="chip" id="wcn"></span></div><textarea id="wn" rows="8" style="margin-top:10px" placeholder="One name per line"></textarea>'+
+  '<div class="row" style="margin-top:10px"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="wFile(this)"></label><button class="ghost" onclick="wClear()">Clear names</button></div><p class="small" id="wmsg" style="color:var(--mut);margin:8px 0 0">Names go in the first column. A column titled “Name” is used if there is one.</p></div>'+
+  '<div class="card"><h3 style="margin:0 0 8px">Center image</h3><div class="row"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Add image<input type="file" accept="image/*" style="display:none" onchange="wImg(this)"></label><button class="ghost" onclick="wImgClear()">Remove image</button></div><p class="small" style="color:var(--mut);margin:8px 0 0" id="wsw">Without an image the wheel is red, green, blue and yellow. With one, the wheel takes its colors from the image.</p></div>'+
+  '<div class="card"><h3 style="margin:0 0 6px">After each draw</h3><label class="opt2"><input type="radio" name="wm" value="keep" onchange="wMode(this.value)"><span>Keep winners on the wheel (they can win again)</span></label><label class="opt2"><input type="radio" name="wm" value="remove" onchange="wMode(this.value)"><span>Remove the winner automatically</span></label></div>'+
+  '<div class="card"><div class="row"><h3 class="grow" style="margin:0">Winners</h3><button class="ghost" id="wrs" onclick="wRestore()">Restore removed</button><button class="ghost" onclick="wClearWin()">Clear</button></div><ol class="wl" id="wlist"></ol></div></div></div>';
+  app.style.maxWidth="1040px";
+  var ta=document.getElementById("wn");ta.value=W.names.join("\n");
+  ta.addEventListener("input",function(){if(W.spinning)return;W.names=ta.value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).slice(0,500);wUpdate(false)});
+  document.querySelector('input[name="wm"][value="'+W.mode+'"]').checked=true;
+  wSwatches();wUpdate(false);wList();
+}
+function wUpdate(sync){
+  var ta=document.getElementById("wn");if(sync&&ta)ta.value=W.names.join("\n");
+  var c=document.getElementById("wcn");if(c)c.textContent=W.names.length+" names";
+  var b=document.getElementById("wspin");if(b)b.disabled=W.spinning||!W.names.length;
+  wSave();wDraw();
+}
+function wMode(v){W.mode=v;wSave()}
+function wClear(){if(W.spinning)return;W.names=[];wUpdate(true)}
+function wRestore(){if(W.spinning)return;W.names=W.names.concat(W.removed).slice(0,500);W.removed=[];wUpdate(true);wList()}
+function wClearWin(){W.winners=[];wList()}
+function wList(){
+  var l=document.getElementById("wlist");if(!l)return;
+  l.innerHTML=W.winners.length?W.winners.map(function(n){return "<li>"+esc(n)+"</li>"}).join(""):'<span class="small" style="color:var(--mut)">No winners yet.</span>';
+  var r=document.getElementById("wrs");if(r)r.style.display=W.removed.length?"inline-block":"none";
+}
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve();
+  return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+}
+async function wFile(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f||W.spinning)return;
+  var st=document.getElementById("wmsg");st.textContent="Reading file…";
+  try{
+    var rows;
+    if(/\.(xlsx|xls)$/i.test(f.name)){
+      await loadXLSX();
+      var wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+      rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false});
+    }else{
+      rows=(await f.text()).split(/\r?\n/).map(function(l){return l.split(/[,;\t]/).map(function(c){return c.replace(/^"|"$/g,"")})});
+    }
+    var col=0,hdr=rows[0]||[];
+    for(var i=0;i<hdr.length;i++)if(/name/i.test(String(hdr[i]))){col=i;rows=rows.slice(1);break}
+    var list=rows.map(function(r){return String(r[col]==null?"":r[col]).trim()}).filter(Boolean);
+    if(!list.length){st.textContent="No names found. Put the names in the first column.";return}
+    W.names=W.names.concat(list).slice(0,500);wUpdate(true);
+    st.textContent="Added "+list.length+" names from "+f.name+(W.names.length>=500?" (limit is 500).":".");
+  }catch(e){st.textContent="Could not read that file. Try .xlsx or .csv."}
+}
+function wImg(inp){
+  var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  if(f.size>6e6){document.getElementById("wsw").textContent="That image is too large. Use one under 6 MB.";return}
+  var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){W.img=im;W.pal=paletteFrom(im);wSwatches();wDraw()};im.onerror=function(){document.getElementById("wsw").textContent="Could not read that image."};im.src=rd.result};
+  rd.readAsDataURL(f);
+}
+function wImgClear(){W.img=null;W.pal=null;wSwatches();wDraw()}
+function wSwatches(){
+  var e=document.getElementById("wsw");if(!e)return;
+  e.innerHTML=W.pal?'Wheel colors from your image: '+W.pal.map(function(c){return '<span class="sw" style="background:'+c+'"></span>'}).join(""):"Without an image the wheel is red, green, blue and yellow. With one, the wheel takes its colors from the image.";
+}
+function paletteFrom(img){
+  var c=document.createElement("canvas");c.width=c.height=64;
+  var x=c.getContext("2d");x.drawImage(img,0,0,64,64);
+  var d=x.getImageData(0,0,64,64).data,B={};
+  for(var i=0;i<d.length;i+=4){
+    if(d[i+3]<128)continue;
+    var k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4),o=B[k]||(B[k]={n:0,r:0,g:0,b:0});
+    o.n++;o.r+=d[i];o.g+=d[i+1];o.b+=d[i+2];
+  }
+  var arr=Object.keys(B).map(function(k){
+    var o=B[k],r=o.r/o.n,g=o.g/o.n,b=o.b/o.n,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,l=(r+g+b)/3;
+    return {r:r,g:g,b:b,w:o.n*(.25+sat)*((l<28||l>240)?.15:1)};
+  }).sort(function(a,b){return b.w-a.w}),out=[];
+  arr.forEach(function(o){if(out.length<6&&out.every(function(p){return Math.abs(p.r-o.r)+Math.abs(p.g-o.g)+Math.abs(p.b-o.b)>110}))out.push(o)});
+  if(!out.length)return null;
+  function mix(p,t,a){return {r:p.r+(t-p.r)*a,g:p.g+(t-p.g)*a,b:p.b+(t-p.b)*a}}
+  var base=out.slice();
+  base.forEach(function(p){if(out.length<4)out.push(mix(p,255,.45));if(out.length<4)out.push(mix(p,0,.38))});
+  return out.map(function(p){return "#"+[p.r,p.g,p.b].map(function(v){return Math.round(v).toString(16).padStart(2,"0")}).join("")});
+}
+function segColor(i,n){
+  var pal=W.pal||DEFPAL,p=pal.length,k=i%p;
+  if(n>1&&i===n-1&&p>1){
+    for(var j=0;j<p;j++){var cand=pal[j];if(cand!==pal[(n-2)%p]&&cand!==pal[0]){return cand}}
+    return pal[(k+1)%p];
+  }
+  return pal[k];
+}
+function wDraw(){
+  var c=document.getElementById("wc");if(!c)return;
+  var x=c.getContext("2d"),S=c.width,cx=S/2,cy=S/2,R=S/2-22,n=W.names.length,hr=R*.2,font=getComputedStyle(document.body).fontFamily;
+  x.clearRect(0,0,S,S);
+  x.beginPath();x.arc(cx,cy,R+12,0,TAU);x.fillStyle="rgba(255,255,255,.92)";x.fill();
+  if(!n){
+    x.beginPath();x.arc(cx,cy,R,0,TAU);x.fillStyle="#2a2750";x.fill();
+    x.fillStyle="#cfcaff";x.font="700 40px "+font;x.textAlign="center";x.textBaseline="middle";x.fillText("Add names to begin",cx,cy+hr+50);
+  }else{
+    var seg=TAU/n;
+    for(var i=0;i<n;i++){
+      var a0=W.angle+i*seg,col=segColor(i,n);
+      x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a0+seg);x.closePath();x.fillStyle=col;x.fill();
+      x.strokeStyle="rgba(0,0,0,.2)";x.lineWidth=2;x.stroke();
+    }
+    if(n<=120){
+      var fs=Math.min(40,R*seg*.55);
+      if(fs>=9){
+        x.font="700 "+fs+"px "+font;x.textAlign="right";x.textBaseline="middle";
+        var avail=R-hr-52;
+        for(var j=0;j<n;j++){
+          var t=W.names[j];
+          while(t.length>1&&x.measureText(t).width>avail)t=t.slice(0,-1);
+          if(t!==W.names[j])t=t.slice(0,-1)+"…";
+          x.save();x.translate(cx,cy);x.rotate(W.angle+(j+.5)*seg);x.fillStyle=inkFor(segColor(j,n));x.fillText(t,R-24,0);x.restore();
+        }
+      }
+    }
+  }
+  x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=26;x.beginPath();x.arc(cx,cy,hr+12,0,TAU);x.fillStyle="#fff";x.fill();x.restore();
+  if(W.img){
+    x.save();x.beginPath();x.arc(cx,cy,hr,0,TAU);x.clip();
+    var iw=W.img.width,ih=W.img.height,m=Math.min(iw,ih);
+    x.drawImage(W.img,(iw-m)/2,(ih-m)/2,m,m,cx-hr,cy-hr,hr*2,hr*2);x.restore();
+  }else{
+    var g=x.createLinearGradient(cx-hr,cy-hr,cx+hr,cy+hr);g.addColorStop(0,"#7c5cff");g.addColorStop(1,"#ff4fd8");
+    x.beginPath();x.arc(cx,cy,hr,0,TAU);x.fillStyle=g;x.fill();
+    x.fillStyle="#fff";x.font="700 "+hr*.9+"px "+font;x.textAlign="center";x.textBaseline="middle";x.fillText("★",cx,cy+2);
+  }
+  x.beginPath();x.moveTo(cx-30,2);x.lineTo(cx+30,2);x.lineTo(cx,76);x.closePath();
+  x.fillStyle="#ffd23f";x.fill();x.lineWidth=5;x.strokeStyle="#1d1b3a";x.stroke();
+}
+function wSpin(){
+  if(W.spinning||!W.names.length)return;
+  closeWin();
+  var n=W.names.length,seg=TAU/n,win=rnd(n),jit=(rnd(1000)/1000-.5)*seg*.7;
+  var target=-Math.PI/2-(win+.5)*seg+jit,start=W.angle;
+  var diff=(((target-start)%TAU)+TAU)%TAU+TAU*(6+rnd(3)),dur=5200+rnd(1200),t0=performance.now();
+  W.spinning=true;document.getElementById("wn").disabled=true;wUpdate(false);
+  function step(now){
+    var t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,4);
+    W.angle=start+diff*e;wDraw();
+    var idx=Math.floor(((((-Math.PI/2-W.angle)%TAU)+TAU)%TAU)/seg);
+    if(idx!==W.idx){W.idx=idx;if(now-W.tk>45){W.tk=now;tone([[900,0,.025]])}}
+    if(t<1)requestAnimationFrame(step);
+    else{W.spinning=false;W.angle=W.angle%TAU;wDone(win)}
+  }
+  requestAnimationFrame(step);
+}
+function wDone(i){
+  var name=W.names[i];
+  W.winners.push(name);W.pend=W.mode==="remove"?i:-1;
+  var ta=document.getElementById("wn");if(ta)ta.disabled=false;
+  wUpdate(false);wList();
+  var o=document.createElement("div");o.id="wwin";
+  o.innerHTML='<div class="card"><p class="sub" style="margin:0">🎉 The winner is</p><div class="wname">'+esc(name)+'</div><p class="small" style="color:var(--mut)">'+(W.mode==="remove"?"They will be removed from the wheel.":"They stay on the wheel.")+'</p><button onclick="closeWin()">Continue</button></div>';
+  document.body.appendChild(o);
+  tone(SND.win);confetti();
+}
+function closeWin(){
+  var o=document.getElementById("wwin");if(o)o.remove();
+  if(W&&W.pend>=0&&W.pend<W.names.length){W.removed.push(W.names.splice(W.pend,1)[0]);W.pend=-1;wUpdate(true);wList()}
+}
+
 /* ---------- landing page ---------- */
 var ACTS=[
 {i:"❓",n:"Live quiz",d:"Fast questions with points, leaderboards and a podium.",b:"Create a quiz",f:"library()"},
 {i:"☁️",n:"Word cloud",d:"Ask one question and watch everyone’s answers grow into a live cloud.",b:"Start a word cloud",f:"wcSetup()"},
 {i:"📊",n:"Live poll",d:"Quick votes with instant results."},
 {i:"💬",n:"Q&A board",d:"Collect and upvote questions from the room."},
-{i:"🎡",n:"Spin the wheel",d:"Pick names or topics at random."}
+{i:"🎡",n:"Spin the wheel",d:"A lucky draw wheel with your own names and center logo.",b:"Open the wheel",f:"wheelScreen()"}
 ];
 function home(){
   leave();authOpen=false;
