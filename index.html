@@ -127,6 +127,14 @@ details.card summary{cursor:pointer;font-weight:800}
 .wname{font-size:clamp(2rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em;word-break:break-word;line-height:1.1;margin:8px 0 14px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .wl{margin:8px 0 0;padding-left:22px;max-height:220px;overflow:auto}
 .opt2{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.opt2 input{margin-top:4px;accent-color:var(--accent)}
+.card.gold{background:linear-gradient(135deg,#fff3b8,#f8cd4f 45%,#d9971b);color:#3a2800;border:1px solid #ffe58a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 34px rgba(247,201,72,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card.gold::before{background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.55),transparent 55%)}
+.card.gold h3{color:#3a2800}
+.card.gold button.ghost{color:#3a2800;background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.75)}
+.gold .wl{list-style:none;padding:0;margin:10px 0 0;max-height:260px;overflow:auto}
+.gold .wl li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:800;word-break:break-word}
+.gold .wl li.new{background:rgba(255,255,255,.78);box-shadow:0 0 0 2px #fff4c2;animation:pop .4s}
+.gold .wn{min-width:26px;height:26px;border-radius:50%;background:#3a2800;color:#ffd75e;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -410,11 +418,11 @@ function inkFor(h){var c=hex2(h);return (c[0]*299+c[1]*587+c[2]*114)/1000>150?"#
 function wheelScreen(){
   leave();wInit();
   app.innerHTML=header()+'<div class="wgrid"><div class="card center"><canvas id="wc" width="900" height="900" role="img" aria-label="Spin wheel"></canvas><div class="row" style="justify-content:center;margin-top:12px"><button id="wspin" onclick="wSpin()">Spin the wheel</button></div></div>'+
-  '<div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Names</h3><span class="chip" id="wcn"></span></div><textarea id="wn" rows="8" style="margin-top:10px" placeholder="One name per line"></textarea>'+
+  '<div><div class="card gold" id="wgold" style="display:none"><div class="row"><h3 class="grow" style="margin:0">🏆 Winners</h3><button class="ghost" id="wrs" onclick="wRestore()">Restore removed</button><button class="ghost" onclick="wClearWin()">Clear</button></div><ol class="wl" id="wlist"></ol></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Names</h3><span class="chip" id="wcn"></span></div><textarea id="wn" rows="8" style="margin-top:10px" placeholder="One name per line"></textarea>'+
   '<div class="row" style="margin-top:10px"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="wFile(this)"></label><button class="ghost" onclick="wClear()">Clear names</button></div><p class="small" id="wmsg" style="color:var(--mut);margin:8px 0 0">Names go in the first column. A column titled “Name” is used if there is one.</p></div>'+
   '<div class="card"><h3 style="margin:0 0 8px">Center image</h3><div class="row"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Add image<input type="file" accept="image/*" style="display:none" onchange="wImg(this)"></label><button class="ghost" onclick="wImgClear()">Remove image</button></div><p class="small" style="color:var(--mut);margin:8px 0 0" id="wsw">Without an image the wheel is red, green, blue and yellow. With one, the wheel takes its colors from the image.</p></div>'+
   '<div class="card"><h3 style="margin:0 0 6px">After each draw</h3><label class="opt2"><input type="radio" name="wm" value="keep" onchange="wMode(this.value)"><span>Keep winners on the wheel (they can win again)</span></label><label class="opt2"><input type="radio" name="wm" value="remove" onchange="wMode(this.value)"><span>Remove the winner automatically</span></label></div>'+
-  '<div class="card"><div class="row"><h3 class="grow" style="margin:0">Winners</h3><button class="ghost" id="wrs" onclick="wRestore()">Restore removed</button><button class="ghost" onclick="wClearWin()">Clear</button></div><ol class="wl" id="wlist"></ol></div></div></div>';
+  '</div></div>';
   app.style.maxWidth="1040px";
   var ta=document.getElementById("wn");ta.value=W.names.join("\n");
   ta.addEventListener("input",function(){if(W.spinning)return;W.names=ta.value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).slice(0,500);wUpdate(false)});
@@ -432,8 +440,10 @@ function wClear(){if(W.spinning)return;W.names=[];wUpdate(true)}
 function wRestore(){if(W.spinning)return;W.names=W.names.concat(W.removed).slice(0,500);W.removed=[];wUpdate(true);wList()}
 function wClearWin(){W.winners=[];wList()}
 function wList(){
-  var l=document.getElementById("wlist");if(!l)return;
-  l.innerHTML=W.winners.length?W.winners.map(function(n){return "<li>"+esc(n)+"</li>"}).join(""):'<span class="small" style="color:var(--mut)">No winners yet.</span>';
+  var l=document.getElementById("wlist"),g=document.getElementById("wgold");if(!l||!g)return;
+  var n=W.winners.length;
+  g.style.display=(n||W.removed.length)?"block":"none";
+  l.innerHTML=n?W.winners.map(function(w,i){return {w:w,i:i}}).reverse().map(function(o,k){return '<li'+(k===0?' class="new"':'')+'><span class="wn">'+(o.i+1)+'</span><span class="grow">'+esc(o.w)+'</span><span>🏆</span></li>'}).join(""):'<li><span class="grow" style="font-weight:600">No winners yet.</span></li>';
   var r=document.getElementById("wrs");if(r)r.style.display=W.removed.length?"inline-block":"none";
 }
 function loadXLSX(){
