@@ -695,6 +695,7 @@ function hostSync(pl){
 }
 function hostNext(){
   if(H.busy)return;
+  clearInterval(timer);
   H.n++;
   if(H.n>=H.z.questions.length)return hostEnd();
   H.busy=true;H.open=false;
@@ -741,12 +742,26 @@ function hostReveal(){
   send({t:"r",c:q.c,res:st.res});
   var h=header()+'<h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'<span class="n">'+H.counts[k]+'</span></div>'});
-  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><button onclick="hostNext()">'+(last?"Show podium":"Next question")+'</button> <button class="ghost" onclick="endGame()">End game</button></div>';
+  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><div class="chip" id="cd" style="display:inline-block;margin-bottom:10px"></div><div class="row" style="justify-content:center"><button onclick="hostNext()">'+(last?"Show podium now":"Next now")+'</button><button class="ghost" id="pz" onclick="autoToggle()">Pause</button><button class="danger" onclick="endGame()">End game</button></div></div>';
+  H.auto=true;H.until=Date.now()+5000;
+  timer=setInterval(function(){
+    if(!H||!H.auto)return;
+    var left=Math.ceil((H.until-Date.now())/1000),c=document.getElementById("cd");
+    if(c)c.textContent=(last?"Final results":"Next question")+" in "+Math.max(left,0)+"s";
+    if(left<=0){clearInterval(timer);hostNext()}
+  },250);
+}
+function autoToggle(){
+  if(!H)return;
+  H.auto=!H.auto;if(H.auto)H.until=Date.now()+4000;
+  var b=document.getElementById("pz"),c=document.getElementById("cd");
+  if(b)b.textContent=H.auto?"Pause":"Resume";
+  if(!H.auto&&c)c.textContent="Paused";
 }
 function hostEnd(){
-  var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[150,190,120];
+  var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[190,150,120],cols=["#e8a30c","#aab4c0","#c98a4b"],med=["🥇","🥈","🥉"];
   send({t:"e",res:st.res});
-  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px"><small>'+(i+1)+'</small>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
+  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px;background:'+cols[i]+';color:#1d1b3a"><span style="font-size:1.6rem;display:block">'+med[i]+'</span>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
   app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="library()">Back to quizzes</button></div>';
   tone(SND.win);confetti();musicStop();
 }
