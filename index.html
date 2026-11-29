@@ -100,6 +100,8 @@ button.off{opacity:.4;text-decoration:line-through}
 .link{background:none;color:var(--accent);padding:0;border:0;text-decoration:underline;font-weight:700;font-size:inherit}
 .cloud{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;min-height:240px;padding:14px;line-height:1.1}
 .wd{font-weight:800;cursor:pointer}
+textarea{font:inherit;width:100%;padding:10px 12px;border-radius:calc(10px*var(--rs,1));border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+details.card summary{cursor:pointer;font-weight:800}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -322,6 +324,52 @@ function pickTrack(i){
 }
 function pickLoop(){if(!H)return;H.track=null;setTrack(null);sendTrack(true);document.getElementById("mcur").innerHTML=curLabel()}
 
+/* ---------- AI helper (Supabase Edge Function "ai-quiz") ---------- */
+function aiPanel(){
+  function sel(id,opts,def){return '<select id="'+id+'" style="width:auto">'+opts.map(function(o){return '<option'+(o[0]===def?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select>'}
+  return '<details class="card" id="aid"><summary>✨ Create with AI</summary><div style="margin-top:12px">'+(user?'':'<p class="sub" style="margin:0 0 10px">Log in to use AI quiz creation.</p>')+
+  '<label class="small" for="aiq">Topic</label><input type="text" id="aiq" maxlength="300" placeholder="e.g. The solar system, for 10-year-olds"><div style="height:10px"></div>'+
+  '<label class="small" for="ain">Or paste notes to base the quiz on (optional)</label><textarea id="ain" maxlength="6000" rows="4"></textarea>'+
+  '<div class="row" style="margin-top:10px">'+sel("aic",[[5,"5 questions"],[8,"8 questions"],[10,"10 questions"],[15,"15 questions"]],8)+sel("aid2",[["easy","Easy"],["medium","Medium"],["hard","Hard"]],"medium")+sel("aia",[[2,"2 answers"],[3,"3 answers"],[4,"4 answers"],[5,"5 answers"]],4)+'<input type="text" id="ail" value="English" maxlength="30" style="width:110px" aria-label="Language"></div>'+
+  '<div class="row" style="margin-top:12px"><button type="button" onclick="aiGenerate()">Generate</button></div><p class="small" id="aist" style="color:var(--mut)"></p></div></details>';
+}
+async function aiCall(body){
+  if(!user)return {error:"Log in to use AI."};
+  var r=await sb.functions.invoke("ai-quiz",{body:body});
+  if(r.error){
+    var m="Could not reach the AI right now.";
+    try{var j=await r.error.context.json();if(j&&j.error)m=j.error}catch(e){}
+    return {error:m};
+  }
+  return r.data&&r.data.error?{error:r.data.error}:r.data;
+}
+async function aiGenerate(){
+  var st=document.getElementById("aist"),topic=document.getElementById("aiq").value.trim(),notes=document.getElementById("ain").value.trim();
+  if(!user){st.textContent="Log in to use AI quiz creation.";return}
+  if(!topic&&!notes){st.textContent="Enter a topic or paste some notes.";return}
+  st.textContent="Thinking… this takes a few seconds.";
+  var d=await aiCall({mode:"quiz",topic:topic,notes:notes,count:+document.getElementById("aic").value,difficulty:document.getElementById("aid2").value,answers:+document.getElementById("aia").value,lang:document.getElementById("ail").value.trim()||"English"});
+  if(d.error){st.textContent=d.error;return}
+  sync();
+  var blank=draft.questions.length===1&&!draft.questions[0].q.trim();
+  if(!draft.title.trim())draft.title=d.title||topic;
+  draft.questions=(blank?[]:draft.questions).concat(d.questions);
+  builder();
+  var det=document.getElementById("aid");if(det)det.open=true;
+  document.getElementById("aist").textContent="Added "+d.questions.length+" questions. Review them below, then save. "+d.remaining+" AI requests left today.";
+}
+var WCI=[];
+async function wcIdeas(){
+  var box=document.getElementById("wci"),t=document.getElementById("wp").value.trim();
+  if(!user){box.innerHTML='<span class="small" style="color:var(--mut)">Log in to get AI ideas.</span>';return}
+  box.innerHTML='<span class="small" style="color:var(--mut)">Thinking…</span>';
+  var d=await aiCall({mode:"prompts",topic:t});
+  if(d.error){box.innerHTML='<span class="small" style="color:var(--a0)">'+esc(d.error)+'</span>';return}
+  WCI=d.ideas;
+  box.innerHTML=WCI.map(function(x,i){return '<button type="button" class="ghost" style="text-align:left;margin:4px 4px 0 0" onclick="wcPick('+i+')">'+esc(x)+'</button>'}).join("");
+}
+function wcPick(i){document.getElementById("wp").value=WCI[i]||""}
+
 /* ---------- landing page ---------- */
 var ACTS=[
 {i:"❓",n:"Live quiz",d:"Fast questions with points, leaderboards and a podium.",b:"Create a quiz",f:"library()"},
@@ -351,7 +399,7 @@ function quickJoin(){
 var WCL=[];
 function wcSetup(){
   leave();
-  app.innerHTML=header()+'<div class="card"><h2>Word cloud</h2><p class="sub" style="margin:0 0 12px">Ask one open question. Everyone answers with short words, and a live cloud grows on your screen.</p><label class="small" for="wp">Your question</label><input type="text" id="wp" maxlength="120" placeholder="e.g. One word to describe your Monday"><div style="height:10px"></div><label class="small" for="wm">Words per person</label><select id="wm" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><div class="row" style="margin-top:14px"><button onclick="hostWC()">Start</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err" style="color:var(--a0)"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Word cloud</h2><p class="sub" style="margin:0 0 12px">Ask one open question. Everyone answers with short words, and a live cloud grows on your screen.</p><label class="small" for="wp">Your question</label><input type="text" id="wp" maxlength="120" placeholder="e.g. One word to describe your Monday"><div style="margin-top:8px"><button type="button" class="ghost" onclick="wcIdeas()">✨ Suggest ideas</button><div id="wci"></div></div><div style="height:10px"></div><label class="small" for="wm">Words per person</label><select id="wm" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><div class="row" style="margin-top:14px"><button onclick="hostWC()">Start</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err" style="color:var(--a0)"></p></div>';
 }
 function hostWC(){
   var p=document.getElementById("wp").value.trim(),m=+document.getElementById("wm").value;
@@ -434,7 +482,7 @@ function sync(){
   });
 }
 function builder(){
-  var h=header()+'<h2>'+(draft.idx<0?"New quiz":"Edit quiz")+'</h2>';
+  var h=header()+'<h2>'+(draft.idx<0?"New quiz":"Edit quiz")+'</h2>'+aiPanel();
   h+='<div class="card"><label class="small" for="title">Quiz title</label><input type="text" id="title" value="'+esc(draft.title)+'" placeholder="e.g. World capitals"></div>';
   draft.questions.forEach(function(q,i){
     h+='<div class="card"><div class="row"><h3 class="grow">Question '+(i+1)+'</h3>'+(draft.questions.length>1?'<button class="danger" onclick="rmQ('+i+')">Remove</button>':'')+'</div>'+
