@@ -221,6 +221,28 @@ details.dtl>summary{cursor:pointer;font-weight:800;padding:.6rem .2rem}
 @media(max-width:520px){.hs{display:none}.nav .logo{font-size:1.6rem}.nav button{padding:.55rem .8rem}.nav{gap:.4rem}}
 @media(max-width:520px){.ans{min-height:clamp(3rem,9.5vh,5rem)}}
 @media(max-height:480px){.ans{min-height:2.8rem;font-size:.95rem}.q{font-size:1.2rem;margin:.3rem 0 .5rem}.bar{margin:.3rem 0}.lobby .card,.card{padding:.7rem}main{padding-top:.4rem}.sub{margin-bottom:.6rem}.hero{padding:1rem 0}.logo{font-size:1.5rem}}
+.sdwrap{display:grid;gap:.8rem;justify-items:center}
+#sdb{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,32rem,max(14rem,calc(100dvh - 24rem)));aspect-ratio:1;border:3px solid #ffd400;background:#000;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.sdc{display:flex;align-items:center;justify-content:center;border:1px solid #4a3f00;font:700 6.2cqw/1 ui-monospace,Menlo,Consolas,monospace;color:#fff;cursor:pointer;min-width:0;min-height:0}
+.sdc.g{color:#ffd400}
+.sdc.w{color:#ff6b6b;background:rgba(255,60,60,.18)}
+.sdc.p{background:rgba(255,212,0,.09)}
+.sdc.m{background:rgba(255,212,0,.28)}
+.sdc.s{background:rgba(255,212,0,.55);color:#000}
+.sdc.br{border-right:2px solid #ffd400}.sdc.bb{border-bottom:2px solid #ffd400}
+.sdn{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font:600 2.4cqw/1 ui-monospace,Menlo,Consolas,monospace;color:#d1b000}
+.sdn span{display:flex;align-items:center;justify-content:center}
+.sdpad{display:grid;grid-template-columns:repeat(9,1fr);gap:.3rem;width:min(100%,32rem);margin:0 auto}
+.sdpad button{padding:.35rem 0;font-size:1.2rem;line-height:1.1}
+.sdpad small{display:block;font-size:.6rem;opacity:.7;font-weight:600}
+.sdtools{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.sdtools button.on{background:#ffd400;color:#000}
+@media(min-width:900px) and (orientation:landscape){.sdwrap{grid-template-columns:auto 1fr;align-items:start;justify-items:stretch}#sdb{width:min(52vw,calc(100dvh - 12.5rem),38rem)}.sdpad{grid-template-columns:repeat(3,1fr);width:min(100%,22rem)}.sdpad button{padding:.7rem 0;font-size:1.6rem}}
+.sdtools button{padding:.45rem .85rem;font-size:.9rem}
+.arcade .chip.sn{padding:.25rem .65rem;font-size:.85rem}
+body.arcade main{padding-bottom:1rem}
+@media(max-height:800px){.sdwrap{gap:.5rem}}
+@media(max-width:520px) and (max-height:720px){#sdb{width:min(100%,32rem,max(12rem,calc(100dvh - 28rem)))}.sdpad button{padding:.25rem 0}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -266,7 +288,7 @@ function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
 function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:0.375rem"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
-function leave(){musicStop();document.body.classList.remove("arcade");snStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
+function leave(){musicStop();document.body.classList.remove("arcade");snStop();sdStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
 var THEMES={
@@ -673,6 +695,7 @@ function closeWin(){
 /* ---------- arcade ---------- */
 var GAMES=[
 {i:"🐍",n:"Alphabet Snake",d:"Eat every letter from A to Z, then start again at A.",b:"Play",f:"snakeGame()"},
+{i:"🔢",n:"Sudoku",d:"Fill the grid so every row, column and box has 1 to 9.",b:"Play",f:"sudokuGame()"},
 {i:"🧠",n:"Memory match",d:"Flip cards and find the pairs."},
 {i:"⚡",n:"Reaction rush",d:"Tap as fast as you can."}
 ];
@@ -911,6 +934,149 @@ function gxUpgrade(){
 }
 var gxT=0;
 new MutationObserver(function(){if(gxT)return;gxT=requestAnimationFrame(function(){gxT=0;gxUpgrade()})}).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- sudoku ---------- */
+var SDBOX=[];for(var i=0;i<81;i++)SDBOX[i]=((i/27|0)*3)+(((i%9)/3)|0);
+function sdPop(m){var n=0;while(m){m&=m-1;n++}return n}
+function sdShuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function sdSearch(start,limit,rand){
+  var g=start.slice(),R=[0,0,0,0,0,0,0,0,0],C=R.slice(),B=R.slice(),cnt=0,sol=null;
+  for(var i=0;i<81;i++)if(g[i]){var b=1<<g[i];R[(i/9)|0]|=b;C[i%9]|=b;B[SDBOX[i]]|=b}
+  function rec(){
+    var best=-1,bm=0,bc=10;
+    for(var i=0;i<81;i++)if(!g[i]){
+      var m=~(R[(i/9)|0]|C[i%9]|B[SDBOX[i]])&1022,n=sdPop(m);
+      if(n<bc){bc=n;best=i;bm=m;if(n<2)break}
+    }
+    if(best<0){cnt++;if(!sol)sol=g.slice();return cnt>=limit}
+    if(bc===0)return false;
+    var ds=[];for(var d=1;d<=9;d++)if(bm&(1<<d))ds.push(d);
+    if(rand)sdShuffle(ds);
+    var r=(best/9)|0,c=best%9,bx=SDBOX[best];
+    for(var k=0;k<ds.length;k++){
+      var d2=ds[k],bit=1<<d2;
+      g[best]=d2;R[r]|=bit;C[c]|=bit;B[bx]|=bit;
+      if(rec())return true;
+      g[best]=0;R[r]&=~bit;C[c]&=~bit;B[bx]&=~bit;
+    }
+    return false;
+  }
+  rec();return {count:cnt,sol:sol};
+}
+function sdGenerate(clues){
+  var sol=sdSearch(new Array(81).fill(0),1,true).sol,puz=sol.slice(),order=[];
+  for(var i=0;i<81;i++)order.push(i);
+  sdShuffle(order);
+  var left=81;
+  for(var k=0;k<81&&left>clues;k++){var p=order[k],v=puz[p];puz[p]=0;if(sdSearch(puz,2,false).count!==1)puz[p]=v;else left--}
+  return {sol:sol,puz:puz,clues:left};
+}
+
+var SD=null,SDKH=null,SDT=null,SDCL={easy:42,medium:34,hard:28};
+function sdStop(){clearInterval(SDT);SDT=null;if(SDKH){document.removeEventListener("keydown",SDKH);SDKH=null}}
+function sdBest(d){try{return +(localStorage.getItem("quizan.sudoku."+d)||0)}catch(e){return 0}}
+function sdFmt(t){return (t/60|0)+":"+("0"+t%60).slice(-2)}
+function sudokuGame(){
+  leave();document.body.classList.add("arcade");
+  app.innerHTML=header()+'<div class="row" style="margin:10px 0 4px"><h2 class="grow" style="color:#ffd400;margin:0">Sudoku</h2><button class="ghost" onclick="arcade()">Arcade</button></div><p class="sub snp" style="margin:0 0 10px">Fill the grid so every row, column and 3×3 box contains the numbers 1 to 9. Three mistakes and the game is over.</p>'+
+  '<div class="card center" style="padding:12px"><div class="sdwrap"><div id="sdb"></div><div style="width:100%"><div class="row" style="justify-content:center"><span class="chip sn">Time <b id="sdt">0:00</b></span><span class="chip sn">Mistakes <b id="sdm">0/3</b></span><span class="chip sn">Best <b id="sdbst">-</b></span></div>'+
+  '<div class="sdtools" style="margin:.6rem 0" id="sdd"></div><div class="sdpad" id="sdp"></div>'+
+  '<div class="sdtools" style="margin-top:.6rem"><button class="ghost" onclick="sdUndo()">↶ Undo</button><button class="ghost" onclick="sdErase()">Erase</button><button class="ghost" id="sdn" onclick="sdNotes()">✎ Notes</button><button class="ghost" onclick="sdHint()">💡 Hint</button></div>'+
+  '<p id="sdmsg" class="small" style="color:#ffd400;min-height:1.4em;margin:.5rem 0 0"></p></div></div>'+
+  '</div>';
+  app.style.maxWidth="65rem";
+  SDKH=function(e){
+    if(!SD)return;var k=e.key;
+    if(k>="1"&&k<="9"){sdPut(+k);e.preventDefault();return}
+    if(k==="Backspace"||k==="Delete"||k==="0"){sdErase();e.preventDefault();return}
+    if(k==="n"||k==="N"){sdNotes();return}
+    if(k==="ArrowUp"||k==="ArrowDown"||k==="ArrowLeft"||k==="ArrowRight"){
+      e.preventDefault();var s0=SD.sel<0?40:SD.sel,r=(s0/9)|0,c=s0%9;
+      if(k==="ArrowUp")r=Math.max(0,r-1);if(k==="ArrowDown")r=Math.min(8,r+1);if(k==="ArrowLeft")c=Math.max(0,c-1);if(k==="ArrowRight")c=Math.min(8,c+1);
+      SD.sel=r*9+c;sdRender();
+    }
+  };
+  document.addEventListener("keydown",SDKH);
+  sdNew("easy");
+}
+function sdNew(d){
+  var g=sdGenerate(SDCL[d]);
+  SD={diff:d,sol:g.sol,puz:g.puz,giv:g.puz.map(function(v){return v>0}),val:g.puz.slice(),notes:new Array(81).fill(0),sel:-1,mist:0,nm:false,hist:[],t:0,over:false,won:false,hints:0,msg:""};
+  clearInterval(SDT);SDT=setInterval(sdTick,1000);sdRender();
+}
+function sdRetry(){
+  SD.val=SD.puz.slice();SD.notes=new Array(81).fill(0);SD.mist=0;SD.t=0;SD.over=false;SD.won=false;SD.hist=[];SD.msg="";SD.sel=-1;sdRender();
+}
+function sdTick(){if(!SD||SD.over||SD.won)return;SD.t++;var e=document.getElementById("sdt");if(e)e.textContent=sdFmt(SD.t)}
+function sdRender(){
+  if(!document.getElementById("sdb")||!SD)return;
+  var b="",sv=SD.sel>=0?SD.val[SD.sel]:0,sr=SD.sel>=0?((SD.sel/9)|0):-1,sc=SD.sel>=0?SD.sel%9:-1,sx=SD.sel>=0?SDBOX[SD.sel]:-1;
+  for(var i=0;i<81;i++){
+    var r=(i/9)|0,c=i%9,v=SD.val[i],cl="sdc";
+    if(SD.giv[i])cl+=" g";else if(v&&v!==SD.sol[i])cl+=" w";
+    if(i===SD.sel)cl+=" s";else if(sv&&v===sv)cl+=" m";else if(SD.sel>=0&&(r===sr||c===sc||SDBOX[i]===sx))cl+=" p";
+    if(c%3===2&&c<8)cl+=" br";if(r%3===2&&r<8)cl+=" bb";
+    var inner=v?v:"";
+    if(!v&&SD.notes[i]){inner='<div class="sdn">';for(var d=1;d<=9;d++)inner+="<span>"+((SD.notes[i]&(1<<d))?d:"")+"</span>";inner+="</div>"}
+    b+='<div class="'+cl+'" onclick="sdSel('+i+')">'+inner+"</div>";
+  }
+  document.getElementById("sdb").innerHTML=b;
+  var left=[0,9,9,9,9,9,9,9,9,9];
+  for(var j=0;j<81;j++)if(SD.val[j]&&SD.val[j]===SD.sol[j])left[SD.val[j]]--;
+  var p="";
+  for(var n=1;n<=9;n++)p+='<button class="ghost" onclick="sdPut('+n+')"'+(left[n]<=0?" disabled":"")+'>'+n+"<small>"+Math.max(0,left[n])+"</small></button>";
+  document.getElementById("sdp").innerHTML=p;
+  document.getElementById("sdd").innerHTML=["easy","medium","hard"].map(function(d){return '<button class="ghost'+(d===SD.diff?" on":"")+'" onclick="sdNew(\''+d+'\')">'+d.charAt(0).toUpperCase()+d.slice(1)+"</button>"}).join("")+'<button class="ghost" onclick="sdNew(SD.diff)">New</button>';
+  document.getElementById("sdt").textContent=sdFmt(SD.t);
+  document.getElementById("sdm").textContent=SD.mist+"/3";
+  var bt=sdBest(SD.diff);document.getElementById("sdbst").textContent=bt?sdFmt(bt):"-";
+  document.getElementById("sdn").classList.toggle("on",SD.nm);
+  var m=document.getElementById("sdmsg");
+  m.innerHTML=SD.over?'Game over. <button class="link" onclick="sdRetry()" style="color:#ffd400">Retry this puzzle</button>':SD.msg;
+}
+function sdSel(i){if(SD){SD.sel=i;sdRender()}}
+function sdSnap(){SD.hist.push({v:SD.val.slice(),n:SD.notes.slice()});if(SD.hist.length>200)SD.hist.shift()}
+function sdPut(d){
+  if(!SD||SD.over||SD.won||SD.sel<0||SD.giv[SD.sel])return;
+  var i=SD.sel;
+  if(SD.nm){if(SD.val[i])return;sdSnap();SD.notes[i]^=(1<<d);sdRender();return}
+  if(SD.val[i]===d)return;
+  sdSnap();SD.val[i]=d;SD.notes[i]=0;SD.msg="";
+  if(d!==SD.sol[i]){SD.mist++;tone(SND.bad);if(SD.mist>=3){SD.over=true}}
+  else{
+    tone([[780,0,.06],[1040,.05,.07]]);
+    var r=(i/9)|0,c=i%9;
+    for(var k=0;k<81;k++)if((((k/9)|0)===r)||(k%9===c)||SDBOX[k]===SDBOX[i])SD.notes[k]&=~(1<<d);
+    if(SD.val.every(function(v,k){return v===SD.sol[k]}))sdWin();
+  }
+  sdRender();
+}
+function sdWin(){
+  SD.won=true;var bt=sdBest(SD.diff),nb=!bt||SD.t<bt;
+  if(nb){try{localStorage.setItem("quizan.sudoku."+SD.diff,String(SD.t))}catch(e){}}
+  SD.msg="Solved in "+sdFmt(SD.t)+(nb?" - a new best!":".");
+  tone(SND.win);confetti();
+}
+function sdErase(){
+  if(!SD||SD.over||SD.won||SD.sel<0||SD.giv[SD.sel])return;
+  sdSnap();SD.val[SD.sel]=0;SD.notes[SD.sel]=0;sdRender();
+}
+function sdUndo(){
+  if(!SD||SD.over||SD.won||!SD.hist.length)return;
+  var h=SD.hist.pop();SD.val=h.v;SD.notes=h.n;sdRender();
+}
+function sdNotes(){if(SD){SD.nm=!SD.nm;sdRender()}}
+function sdHint(){
+  if(!SD||SD.over||SD.won)return;
+  var i=SD.sel;
+  if(i<0||SD.giv[i]||SD.val[i]===SD.sol[i]){
+    var c=[];for(var k=0;k<81;k++)if(SD.val[k]!==SD.sol[k])c.push(k);
+    if(!c.length)return;i=c[rnd(c.length)];
+  }
+  sdSnap();SD.sel=i;SD.val[i]=SD.sol[i];SD.notes[i]=0;SD.hints++;SD.msg="Hint used ("+SD.hints+").";
+  if(SD.val.every(function(v,k){return v===SD.sol[k]}))sdWin();
+  sdRender();
+}
 
 /* ---------- landing page ---------- */
 var ACTS=[
