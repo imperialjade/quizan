@@ -87,7 +87,7 @@ button.off{opacity:.4;text-decoration:line-through}
 .eyebrow{display:inline-block;background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-size:.85rem;color:var(--mut);font-weight:700}
 .lead{max-width:560px;margin:0 auto 22px;color:var(--mut);font-size:1.1rem}
 .joinbox{display:flex;gap:8px;max-width:420px;margin:0 auto 6px;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:16px}
-.joinbox input{border:0;background:transparent;font-size:1.2rem;text-align:center;letter-spacing:.15em;font-weight:800}
+.joinbox input{min-width:0;flex:1;border:0;background:transparent;font-size:1.2rem;text-align:center;letter-spacing:.15em;font-weight:800}
 .sec{font-size:1.6rem;margin:44px 0 14px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -154,6 +154,40 @@ body.arcade #orbs,body.arcade #bg,body.arcade #pcredit{display:none}
 .dpad .r{display:flex;gap:44px}
 .dpad button{width:64px;height:54px;font-size:1.4rem}
 @media(pointer:fine){.dpad{display:none}}
+.ft{margin-top:56px;padding:28px 22px 16px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ftg{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:24px}
+.ft h4{margin:0 0 10px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ft a{display:block;color:var(--ink);text-decoration:none;padding:3px 0;opacity:.85;cursor:pointer}
+.ft a:hover{opacity:1;color:var(--accent2)}
+.sl,.ft a.sl{display:inline-block;color:var(--ink);text-decoration:none;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:.85rem;font-weight:700}
+.sl.off{opacity:.45;cursor:default}
+.ftbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}
+.arcade .ft{background:#0a0a0a;border:2px solid #ffd400;-webkit-backdrop-filter:none;backdrop-filter:none}
+.arcade .ft a,.arcade .ft h4,.arcade .ftbar,.arcade .ft p{color:#d9c25a}
+.doc{max-width:760px;margin:0 auto}
+.doc h2{margin:10px 0 4px;font-size:2rem}.doc h3{margin:24px 0 6px}
+.doc p,.doc li{color:#d6d3f0;line-height:1.6}.doc ul{padding-left:20px}.doc a{color:var(--accent2)}
+.ph{background:rgba(255,212,0,.22);padding:0 4px;border-radius:4px}
+@media(max-width:820px){.ftg{grid-template-columns:1fr 1fr}.ftb{grid-column:1/-1}}
+/* galaxy button */
+.gx{white-space:nowrap;flex-shrink:0;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 22px;border:0;overflow:hidden;isolation:isolate;border-radius:calc(12px*var(--rs,1));background:transparent;color:#fff;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .15s,box-shadow .2s}
+.gx:hover{transform:translateY(-1px) scale(1.02);box-shadow:0 8px 34px color-mix(in srgb,var(--accent2) 55%,transparent)}
+.gx:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.gx .spark{position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;z-index:-3;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0 58%,var(--accent) 72%,var(--accent2) 86%,#fff 94%,transparent 100%);animation:gx-rot 3.2s linear infinite}
+.gx .backdrop{position:absolute;inset:2px;z-index:-2;border-radius:calc(10px*var(--rs,1));background:radial-gradient(130% 160% at 25% 15%,color-mix(in srgb,var(--accent) 55%,#0a0620) 0%,color-mix(in srgb,var(--accent) 22%,#080518) 55%,#05030f 100%)}
+.gx .galaxy__container,.gx .galaxy{position:absolute;inset:2px;z-index:-1;overflow:hidden;border-radius:calc(10px*var(--rs,1));pointer-events:none}
+.gx .star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9)}
+.gx .star--static{width:2px;height:2px;animation:gx-tw 2.4s ease-in-out infinite}
+.gx .star--static:nth-child(2){animation-delay:.6s}.gx .star--static:nth-child(3){animation-delay:1.2s}.gx .star--static:nth-child(4){animation-delay:1.8s}
+.gx .galaxy__ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:gx-spin 16s linear infinite}
+.gx .galaxy__ring .star{left:0;top:0;width:var(--s);height:var(--s);opacity:.85;transform:rotate(calc(var(--a)*1deg)) translateX(calc(var(--r)*1px))}
+.gx .text{position:relative;z-index:1;text-shadow:0 0 10px rgba(255,255,255,.35)}
+.gx:hover .galaxy__ring{animation-duration:6s}
+.gx :is(.spark,.galaxy__ring,.star--static){animation-play-state:paused}
+.gx:hover :is(.spark,.galaxy__ring,.star--static),.gx:focus-visible :is(.spark,.galaxy__ring,.star--static),.gx.live :is(.spark,.galaxy__ring,.star--static){animation-play-state:running}
+@keyframes gx-rot{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes gx-spin{to{transform:rotate(360deg)}}
+@keyframes gx-tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.4)}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -199,7 +233,7 @@ function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
 function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
-function leave(){musicStop();document.body.classList.remove("arcade");snStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
+function leave(){musicStop();document.body.classList.remove("arcade");snStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
 var THEMES={
@@ -614,7 +648,7 @@ function cards(list){
 }
 function arcade(){
   leave();document.body.classList.add("arcade");
-  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Arcade</h2><p class="sub">Quick games you can play right now. New games are coming.</p><div class="acts">'+cards(GAMES)+'</div>';
+  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Arcade</h2><p class="sub">Quick games you can play right now. New games are coming.</p><div class="acts">'+cards(GAMES)+'</div>'+footer();
   app.style.maxWidth="1040px";
 }
 var SN=null,SK=null,AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ",GR=20,CS=24;
@@ -726,6 +760,125 @@ function snDraw(){
   }
 }
 
+/* ---------- site info, footer and pages ---------- */
+var SITE={
+  owner:"[Your name or company]",
+  email:"[your contact email]",
+  country:"[Your country]",
+  updated:"30 November 2026",
+  /* fill in h with each handle, without the @ */
+  social:[
+    {n:"Instagram",b:"https://instagram.com/",h:""},
+    {n:"X",b:"https://x.com/",h:""},
+    {n:"TikTok",b:"https://tiktok.com/@",h:""},
+    {n:"YouTube",b:"https://youtube.com/@",h:""},
+    {n:"LinkedIn",b:"https://linkedin.com/company/",h:""},
+    {n:"Facebook",b:"https://facebook.com/",h:""}
+  ]
+};
+function ph(v){return v.charAt(0)==="["?'<span class="ph">'+esc(v)+'</span>':esc(v)}
+function socials(){
+  return SITE.social.map(function(x){
+    var h=String(x.h||"").replace(/^@/,"").trim();
+    return h?'<a class="sl" href="'+x.b+encodeURIComponent(h)+'" target="_blank" rel="noopener noreferrer">'+x.n+'</a>':'<span class="sl off" title="Coming soon">'+x.n+'</span>';
+  }).join("");
+}
+function footer(){
+  return '<footer class="ft"><div class="ftg"><div class="ftb"><div class="logo" onclick="home()">Quiz<i>an</i></div><p class="sub" style="margin:8px 0 14px;max-width:320px">One home for live quizzes, word clouds, lucky draws and arcade games. Built for classrooms, teams and events.</p><div>'+socials()+'</div></div>'+
+  '<div><h4>Activities</h4><a onclick="library()">Live quiz</a><a onclick="wcSetup()">Word cloud</a><a onclick="wheelScreen()">Spin the wheel</a><a onclick="arcade()">Arcade</a></div>'+
+  '<div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact</a></div>'+
+  '<div><h4>Legal</h4><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a></div>'+
+  '<div><h4>Credits</h4><a href="https://unsplash.com/?utm_source=Quizan&utm_medium=referral" target="_blank" rel="noopener">Photos by Unsplash</a><a href="https://audius.co" target="_blank" rel="noopener">Music via Audius</a></div></div>'+
+  '<div class="ftbar"><span>© '+new Date().getFullYear()+' Quizan. All rights reserved.</span><a onclick="window.scrollTo({top:0,behavior:\'smooth\'})" style="display:inline">↑ Back to top</a></div></footer>';
+}
+function docPage(title,intro,secs){
+  app.innerHTML=header()+'<div class="doc"><h2>'+title+'</h2>'+intro+secs.map(function(x){return '<h3>'+x[0]+'</h3>'+x[1]}).join("")+'</div>'+footer();
+}
+function aboutPage(){
+  docPage("About Quizan",'<p>Quizan is one home for live activities that get a whole room taking part. Everyone joins from their own phone with a short code, so there is nothing to install and no sign-up for players.</p>',[
+    ["What you can do",'<ul><li><b>Live quizzes</b> with points for speed, a live leaderboard and a podium. Create them by hand or with AI.</li><li><b>Word clouds</b> that grow as everyone answers one open question.</li><li><b>Lucky draw wheel</b> for names from a list or an Excel file, with your own logo in the center.</li><li><b>Arcade games</b> for a quick break, starting with Alphabet Snake.</li></ul>'],
+    ["Why we built it",'<p>Classrooms, workshops and events work better when everyone takes part, not only the loudest voices. We wanted a fast, good-looking tool that works on any phone and is simple enough to start in a minute.</p>'],
+    ["What we care about",'<ul><li><b>Simple:</b> a code, a nickname, and you are in.</li><li><b>Respectful of privacy:</b> players do not need accounts, and we collect as little as we can. See our <a href="#privacy">Privacy Policy</a>.</li><li><b>Make it yours:</b> eight themes, photo backgrounds, music and avatars.</li><li><b>Always growing:</b> new activities and games are on the way.</li></ul>'],
+    ["Get in touch",'<p>Questions, ideas or feedback? Visit our <a href="#contact">Contact page</a>. We would love to hear how you use Quizan.</p>']
+  ]);
+}
+function contactPage(){
+  var ok=SITE.email.charAt(0)!=="[";
+  docPage("Contact us",'<p>Questions, feedback, partnership ideas or a privacy request? Send us a message.</p>',[
+    ["Email",ok?'<p><a href="mailto:'+esc(SITE.email)+'">'+esc(SITE.email)+'</a></p>':'<p>'+ph(SITE.email)+'</p>'],
+    ["Send a message",'<div class="card"><label class="small" for="cn">Your name</label><input type="text" id="cn" maxlength="60"><div style="height:10px"></div><label class="small" for="ce">Your email</label><input type="text" id="ce" inputmode="email" maxlength="100"><div style="height:10px"></div><label class="small" for="cm">Message</label><textarea id="cm" rows="5" maxlength="2000"></textarea><div class="row" style="margin-top:12px"><button onclick="contactSend()">Send</button></div><p class="small" id="cerr" style="color:var(--mut)">This opens your email app with the message ready to send.</p></div>'],
+    ["Follow us",'<div>'+socials()+'</div>']
+  ]);
+}
+function contactSend(){
+  var e=document.getElementById("cerr");
+  if(SITE.email.charAt(0)==="["){e.textContent="Our contact email is coming soon.";return}
+  var n=document.getElementById("cn").value.trim(),m=document.getElementById("cm").value.trim(),f=document.getElementById("ce").value.trim();
+  if(!m){e.textContent="Please write a message.";return}
+  location.href="mailto:"+SITE.email+"?subject="+encodeURIComponent("Message from "+(n||"a Quizan user"))+"&body="+encodeURIComponent(m+"\n\n"+n+(f?" ("+f+")":""));
+}
+function privacyPage(){
+  var o=ph(SITE.owner),em=ph(SITE.email);
+  docPage("Privacy Policy",'<p>Last updated: '+SITE.updated+'</p><p>This policy explains what information Quizan collects, why, and the choices you have. In short: players can join with just a nickname, we do not sell your data, and we do not use advertising trackers.</p>',[
+    ["1. Who we are",'<p>Quizan is operated by '+o+' (“we”, “us”). You can reach us at '+em+'.</p>'],
+    ["2. Information we collect",'<ul><li><b>Account details</b> (hosts who sign up): email address, password (stored in scrambled form by our login provider, so we never see it), display name and avatar. If you choose to sign in with Google, we receive your email address and basic profile from Google.</li><li><b>Content you save</b>: quizzes you create while logged in.</li><li><b>Players in live games</b>: the nickname and avatar a player chooses, and their answers and scores. This information travels through our real-time messaging service while the game runs. We do not store it in our database.</li><li><b>AI features</b>: the topic, notes and settings you submit are sent to an AI provider to generate quiz questions or ideas. We record only that a request was made (your user ID and the time) to apply daily limits. We do not save the text you submit.</li><li><b>On your device</b>: your browser stores settings and data locally, such as your theme, sound and music choices, quizzes saved while logged out, lucky-draw names, and game high scores. You can clear these in your browser settings.</li><li><b>Technical data</b>: like all websites, the services we rely on may process your IP address and basic device information to deliver the site and keep it secure.</li></ul><p>Files you pick for the lucky draw wheel (Excel, CSV and images) are read inside your browser and are not uploaded to our servers.</p>'],
+    ["3. How we use information",'<ul><li>To run Quizan: log you in, save your quizzes, and run live games.</li><li>To provide AI features and keep them fair with usage limits.</li><li>To keep the service secure and prevent abuse.</li><li>To respond to messages you send us.</li><li>To meet legal obligations.</li></ul><p>We do not sell personal information and we do not use it for advertising.</p>'],
+    ["4. Services we use",'<p>We rely on trusted providers to run Quizan. They process data on our behalf or, for content you choose to load, in connection with your use:</p><ul><li><b>Supabase</b>: login, database, real-time messaging and server functions.</li><li><b>GitHub Pages</b>: website hosting.</li><li><b>Google Fonts and jsDelivr</b>: fonts and code libraries loaded when you visit.</li><li><b>Unsplash</b>: background photos. A host’s browser requests them, and photographers are credited on screen.</li><li><b>Audius</b>: music streamed to the devices of hosts and players who have music turned on.</li><li><b>AI provider (Groq)</b>: generates quiz questions and ideas from what you submit.</li><li><b>Google</b>: sign-in, only if you choose it.</li></ul><p>These providers have their own privacy policies, and their servers may be in other countries.</p>'],
+    ["5. Children and classrooms",'<p>Hosts need an account; players do not. Accounts are intended for adults and for users who are old enough to consent to online services where they live (at least 13). Quizan is not directed at children under 13, and we do not knowingly collect personal information from them.</p><p>Teachers and other hosts who use Quizan with students are responsible for having any permissions required by their school or local law. We ask players not to enter real full names or other personal details as nicknames. If you believe a child has given us personal information, contact us and we will delete it.</p>'],
+    ["6. How long we keep information",'<p>Account details and saved quizzes are kept until you delete them or ask us to delete your account. Usage records for AI limits are kept while your account exists. Live game data is not stored by us after the game ends. Data on your device stays until you clear it.</p>'],
+    ["7. Your choices and rights",'<p>Depending on where you live, you may have the right to access, correct, delete or export your personal information, to object to or restrict certain uses, and to complain to your local data protection authority. You can edit your name and avatar in your profile, delete saved quizzes at any time, and contact us at '+em+' to exercise your rights or to delete your account. We will respond within a reasonable time and as the law requires.</p>'],
+    ["8. Security",'<p>We use reputable providers and encrypted connections, and we limit access to account data. No online service is completely secure, so please use a strong, unique password.</p>'],
+    ["9. International transfers",'<p>Our providers may process information in countries other than yours. Where required, we rely on appropriate safeguards for these transfers.</p>'],
+    ["10. Changes to this policy",'<p>We may update this policy as Quizan grows, for example if we add paid plans or analytics. We will change the date at the top and, for significant changes, tell you in the service.</p>'],
+    ["11. Contact",'<p>Questions about privacy? Email '+em+' or visit our <a href="#contact">Contact page</a>. Governing country: '+ph(SITE.country)+'.</p>']
+  ]);
+}
+function termsPage(){
+  var o=ph(SITE.owner),em=ph(SITE.email);
+  docPage("Terms of Use",'<p>Last updated: '+SITE.updated+'</p><p>By using Quizan you agree to these terms. If you do not agree, please do not use the service.</p>',[
+    ["1. The service",'<p>Quizan, run by '+o+', provides live quizzes, word clouds, lucky draws and arcade games. We may change, add or remove features at any time.</p>'],
+    ["2. Accounts",'<p>You are responsible for your account and for keeping your password safe. Give accurate information, and tell us if you think your account has been misused.</p>'],
+    ["3. Your content",'<p>You keep ownership of the quizzes, questions, names and images you create or upload. You give us permission to store and display them as needed to run the service for you and the people you invite. You must have the right to use anything you upload, including logos, images and notes.</p>'],
+    ["4. Acceptable use",'<p>Do not use Quizan to break the law, harass or harm others, share hateful, sexual or violent content, collect personal information from players without permission, disrupt the service, or try to access other people’s data. Hosts are responsible for the content of their games and for how they use Quizan with minors.</p>'],
+    ["5. AI-generated content",'<p>AI tools can make mistakes. Please check generated questions and answers before using them. Do not submit confidential or personal information to AI features.</p>'],
+    ["6. Third-party content",'<p>Photos, music and other third-party content shown in Quizan, such as Unsplash photos and Audius tracks, belong to their creators and are subject to the providers’ own terms. Hosts are responsible for making sure their use, for example at public or commercial events, is allowed.</p>'],
+    ["7. Plans and payments",'<p>Quizan is currently free. If we introduce paid plans, we will clearly show prices and terms before you pay.</p>'],
+    ["8. Availability and termination",'<p>We work to keep Quizan available but do not guarantee uninterrupted service. We may suspend or end access for anyone who breaks these terms. You can stop using Quizan, or ask us to delete your account, at any time.</p>'],
+    ["9. Disclaimers and liability",'<p>Quizan is provided “as is” without warranties of any kind. To the fullest extent permitted by law, we are not liable for indirect or consequential losses, or for losses from events outside our control. Nothing in these terms limits rights that cannot be limited by law.</p>'],
+    ["10. Governing law and changes",'<p>These terms are governed by the laws of '+ph(SITE.country)+'. We may update them from time to time, and continued use after an update means you accept the new terms.</p>'],
+    ["11. Contact",'<p>Questions about these terms? Email '+em+'.</p>']
+  ]);
+}
+var PAGES={about:aboutPage,contact:contactPage,privacy:privacyPage,terms:termsPage},curPage=null;
+function route(){
+  var h=location.hash.replace("#","");
+  if(!PAGES[h])return false;
+  curPage=null;leave();PAGES[h]();curPage=h;window.scrollTo(0,0);return true;
+}
+window.addEventListener("hashchange",function(){
+  if(H||P)return;
+  if(!route()&&curPage){curPage=null;home()}
+});
+
+/* ---------- galaxy buttons: upgrades every primary button ---------- */
+var GXH=null;
+function gxMarkup(){
+  if(GXH)return GXH;
+  var st=[[12,30],[34,70],[66,24],[88,66]].map(function(p){return '<span class="star star--static" style="left:'+p[0]+'%;top:'+p[1]+'%"></span>'}).join(""),ring="";
+  for(var i=0;i<20;i++)ring+='<span class="star" style="--a:'+(i*18+(i%2)*7)+';--r:'+(14+((i*47)%96))+';--s:'+(2+(i%3))+'px"></span>';
+  GXH='<span class="spark"></span><span class="backdrop"></span><span class="galaxy__container">'+st+'</span><span class="galaxy"><span class="galaxy__ring">'+ring+'</span></span>';
+  return GXH;
+}
+function gxUpgrade(){
+  if(document.body.classList.contains("arcade"))return;
+  document.querySelectorAll("button:not([class])").forEach(function(b){
+    b.className="gx"+(b.closest(".hero,.joinbox,.act")||b.id==="wspin"||b.id==="go"?" live":"");
+    b.innerHTML=gxMarkup()+'<span class="text">'+b.innerHTML+'</span>';
+  });
+}
+var gxT=0;
+new MutationObserver(function(){if(gxT)return;gxT=requestAnimationFrame(function(){gxT=0;gxUpgrade()})}).observe(document.body,{childList:true,subtree:true});
+
 /* ---------- landing page ---------- */
 var ACTS=[
 {i:"❓",n:"Live quiz",d:"Fast questions with points, leaderboards and a podium.",b:"Create a quiz",f:"library()"},
@@ -740,8 +893,8 @@ function home(){
   var acts=cards(ACTS),games=cards(GAMES);
   var steps=[["1. Create","Build a quiz or ask a question in under a minute."],["2. Share","Show the PIN or QR code. Players join from any phone."],["3. Play live","Watch answers and scores update in real time."]].map(function(x){return `<div class="act"><h3>${x[0]}</h3><p>${x[1]}</p></div>`}).join("");
   var feats=[["🎨","Eight themes","From corporate to ocean, with matching photo backgrounds."],["🎵","Background music","Pick tracks from Audius or use the built-in loop."],["🦊","Avatars","Players choose a profile picture. No account needed."]].map(function(x){return `<div class="act"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`}).join("");
-  app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 8px"></p><button class="ghost" onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Hosting? Create an activity</button></section>`+
-  `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">Arcade</h2><div class="acts">${games}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div><div class="foot">Quizan. One home for live activities.</div>`;
+  app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 8px"></p><button onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Explore activities</button></section>`+
+  `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">Arcade</h2><div class="acts">${games}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div>${footer()}`;
   app.style.maxWidth="1040px";
   document.getElementById("hp").addEventListener("keydown",function(e){if(e.key==="Enter")quickJoin()});
 }
@@ -1181,7 +1334,7 @@ function pAns(k){
 }
 
 var pinParam=new URLSearchParams(location.search).get("pin");
-if(pinParam)joinScreen();else app.innerHTML=header()+'<p class="sub">Loading…</p>';
+if(pinParam)joinScreen();else if(!route())app.innerHTML=header()+'<p class="sub">Loading…</p>';
 if(sb){
   sb.auth.onAuthStateChange(function(ev,session){
     setTimeout(async function(){
@@ -1189,12 +1342,12 @@ if(sb){
       user=nu;
       if(changed||booting)await loadQuizzes();
       if(ev==="PASSWORD_RECOVERY"||(booting&&isRecovery)){booting=false;if(!document.getElementById("rp1"))recoveryScreen();return}
-      if(booting){booting=false;if(!pinParam)home()}
+      if(booting){booting=false;if(!pinParam&&!curPage)home()}
       else if(changed&&authOpen)home();
     },0);
   });
-  setTimeout(function(){if(booting){booting=false;if(!pinParam)home()}},5000);
-}else{booting=false;if(!pinParam)home()}
+  setTimeout(function(){if(booting){booting=false;if(!pinParam&&!curPage)home()}},5000);
+}else{booting=false;if(!pinParam&&!curPage)home()}
 </script>
 </body>
 </html>
