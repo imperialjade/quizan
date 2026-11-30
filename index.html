@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quizan</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@500;700;800&family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=Nunito:wght@600;800&family=Fraunces:wght@600;800&display=swap" rel="stylesheet">
@@ -12,96 +12,96 @@
 :root{color-scheme:dark;--bg:#0b0a1a;--ink:#f4f2ff;--card:rgba(255,255,255,.08);--field:rgba(0,0,0,.28);--line:rgba(255,255,255,.16);--accent:#7c5cff;--accent2:#ff4fd8;--mut:#b4b0dc;--a0:#ff4d6d;--a1:#3d8bff;--a2:#ffc233;--a3:#1fe0a0;--a4:#b66bff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font,"Bricolage Grotesque",system-ui,sans-serif);font-weight:500;line-height:1.45}
-main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 16px 60px}
+main{position:relative;z-index:1;max-width:47.5rem;margin:0 auto;padding:max(clamp(.6rem,2vh,1.25rem),env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) calc(3.75rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 h1,h2,h3{font-weight:800;margin:0 0 .4em;line-height:1.1}
 .logo{font-size:2.6rem;letter-spacing:-.04em;cursor:pointer;font-weight:800}
 .logo i{font-style:normal;color:var(--accent)}
-.sub{color:var(--mut);margin:0 0 24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:calc(14px*var(--rs,1));padding:16px;margin-bottom:14px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sub{color:var(--mut);margin:0 0 1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:calc(0.875rem*var(--rs,1));padding:1rem;margin-bottom:0.875rem}
+.row{display:flex;gap:0.625rem;align-items:center;flex-wrap:wrap}
 .grow{flex:1;min-width:0}
-button{font:inherit;font-weight:700;border:0;border-radius:calc(10px*var(--rs,1));padding:10px 16px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;transition:filter .15s,transform .1s}
-button:not([class]){box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 38%,transparent)}
+button{font:inherit;font-weight:700;border:0;border-radius:calc(0.625rem*var(--rs,1));padding:0.625rem 1rem;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;transition:filter .15s,transform .1s}
+button:not([class]){box-shadow:0 0.375rem 1.125rem color-mix(in srgb,var(--accent) 38%,transparent)}
 button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}
 button.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
 button.danger{background:rgba(255,255,255,.05);color:var(--a0);border:1px solid var(--line)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input[type=text],input[type=password],select{font:inherit;width:100%;padding:10px 12px;border-radius:calc(10px*var(--rs,1));border:1px solid var(--line);background:var(--field);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:0.1875rem solid var(--accent);outline-offset:2px}
+input[type=text],input[type=password],select{font:inherit;width:100%;padding:0.625rem 0.75rem;border-radius:calc(0.625rem*var(--rs,1));border:1px solid var(--line);background:var(--field);color:var(--ink)}
 label.small{font-size:.85rem;color:var(--mut)}
-.opt{display:flex;gap:8px;align-items:center;margin-top:8px}
-.opt input[type=radio]{width:22px;height:22px;accent-color:var(--a3)}
-.empty{text-align:center;color:var(--mut);padding:30px 10px}
-.bar{height:12px;border-radius:calc(6px*var(--rs,1));background:var(--line);overflow:hidden;margin:10px 0 18px}
+.opt{display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem}
+.opt input[type=radio]{width:1.375rem;height:1.375rem;accent-color:var(--a3)}
+.empty{text-align:center;color:var(--mut);padding:1.875rem 0.625rem}
+.bar{height:0.75rem;border-radius:calc(0.375rem*var(--rs,1));background:var(--line);overflow:hidden;margin:0.625rem 0 1.125rem}
 .bar div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear}
-.q{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin:20px 0 26px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ans{min-height:96px;font-size:1.15rem;color:#fff;text-align:left;display:flex;gap:10px;align-items:center;border-radius:calc(14px*var(--rs,1))}
+.q{font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin:1.25rem 0 1.625rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.ans{min-height:6rem;font-size:1.15rem;color:#fff;text-align:left;display:flex;gap:0.625rem;align-items:center;border-radius:calc(0.875rem*var(--rs,1))}
 .ans b{font-size:1.6rem}
 .ans:disabled{opacity:.4;cursor:default}
-.ans.right{opacity:1;outline:4px solid var(--ink)}
+.ans.right{opacity:1;outline:0.25rem solid var(--ink)}
 .c0{background:var(--a0)}.c1{background:var(--a1)}.c2{background:var(--a2);color:#1d1b3a}.c3{background:var(--a3)}.c4{background:var(--a4)}
 .score{font-size:4rem;font-weight:800;text-align:center;letter-spacing:-.03em}
 .center{text-align:center}
-.fb{font-size:1.4rem;font-weight:800;text-align:center;margin:16px 0}
+.fb{font-size:1.4rem;font-weight:800;text-align:center;margin:1rem 0}
 .pin{font-size:clamp(3rem,16vw,6rem);font-weight:800;letter-spacing:.08em;text-align:center;color:var(--accent)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
-.chip{background:var(--field);border:1px solid var(--line);border-radius:calc(20px*var(--rs,1));padding:6px 14px;font-weight:700}
-.lb{display:flex;justify-content:space-between;padding:10px 14px;border-radius:calc(10px*var(--rs,1));background:var(--field);margin-bottom:8px;font-weight:700}
-.podium{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:20px 0}
-.podium div{flex:1;max-width:160px;text-align:center;border-radius:12px 12px 0 0;padding:10px 6px;color:#fff;font-weight:800;background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;min-height:2.5rem}
+.chip{background:var(--field);border:1px solid var(--line);border-radius:calc(1.25rem*var(--rs,1));padding:0.375rem 0.875rem;font-weight:700}
+.lb{display:flex;justify-content:space-between;padding:0.625rem 0.875rem;border-radius:calc(0.625rem*var(--rs,1));background:var(--field);margin-bottom:0.5rem;font-weight:700}
+.podium{display:flex;gap:0.625rem;align-items:flex-end;justify-content:center;margin:1.25rem 0}
+.podium div{flex:1;max-width:10rem;text-align:center;border-radius:0.75rem 0.75rem 0 0;padding:0.625rem 0.375rem;color:#fff;font-weight:800;background:var(--accent)}
 .podium small{display:block;font-weight:500}
 .chip{animation:pop .3s}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
-.big{font-size:clamp(3rem,12vw,5rem);font-weight:800;text-align:center;color:var(--accent);animation:pop .4s;margin:30px 0}
+.big{font-size:clamp(3rem,12vw,5rem);font-weight:800;text-align:center;color:var(--accent);animation:pop .4s;margin:1.875rem 0}
 .ans:active{transform:scale(.97)}
 .ans .n{margin-left:auto;font-size:1.5rem;font-weight:800}
 .podium div{animation:rise .8s ease-out backwards}
-@keyframes rise{from{transform:translateY(120px);opacity:0}}
-.cf{display:block;position:fixed;top:-14px;width:10px;height:14px;z-index:9;animation:fall linear forwards}
+@keyframes rise{from{transform:translateY(7.5rem);opacity:0}}
+.cf{display:block;position:fixed;top:-0.875rem;width:0.625rem;height:0.875rem;z-index:9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.av{font-size:1.8rem;line-height:1;padding:8px 0;background:var(--field);border:2px solid var(--line);border-radius:calc(12px*var(--rs,1));color:var(--ink)}
-.av.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent);background:var(--card)}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:0.5rem}
+.av{font-size:1.8rem;line-height:1;padding:0.5rem 0;background:var(--field);border:2px solid var(--line);border-radius:calc(0.75rem*var(--rs,1));color:var(--ink)}
+.av.sel{border-color:var(--accent);box-shadow:0 0 0 0.1875rem var(--accent);background:var(--card)}
 button.off{opacity:.4;text-decoration:line-through}
-#qr{width:230px;margin:8px auto;background:#fff;padding:6px;border-radius:calc(20px*var(--rs,1));cursor:zoom-in}
+#qr{width:14.375rem;margin:0.5rem auto;background:#fff;padding:0.375rem;border-radius:calc(1.25rem*var(--rs,1));cursor:zoom-in}
 #qr svg{display:block;width:100%;height:auto}
 #qr.qrbig{position:fixed;inset:0;z-index:20;margin:0;width:auto;border-radius:0;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #qr.qrbig svg{width:min(92vw,92vh)}
 .grid .ans:last-child:nth-child(odd){grid-column:1/-1}
-#credit{display:none;position:fixed;left:0;right:0;bottom:0;padding:6px 12px;font-size:.8rem;text-align:center;background:var(--card);border-top:1px solid var(--line);color:var(--mut);z-index:5}
+#credit{display:none;position:fixed;left:0;right:0;bottom:0;padding:0.375rem 0.75rem;font-size:.8rem;text-align:center;background:var(--card);border-top:1px solid var(--line);color:var(--mut);z-index:5}
 #credit a{color:var(--accent)}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.th{background:var(--field);color:var(--ink);border:2px solid var(--line);padding:8px 2px;font-size:1.6rem;line-height:1.2}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem}
+.th{background:var(--field);color:var(--ink);border:2px solid var(--line);padding:0.5rem 2px;font-size:1.6rem;line-height:1.2}
 .th small{display:block;font-size:.72rem;font-weight:700}
-.th.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.th.sel{border-color:var(--accent);box-shadow:0 0 0 0.1875rem var(--accent)}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;opacity:0;transition:opacity .8s}
 #bg.on{opacity:.65}
-#pcredit{display:none;position:fixed;right:8px;bottom:calc(var(--cb,0px) + 8px);max-width:62vw;padding:3px 10px;font-size:.7rem;line-height:1.3;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;z-index:6}
+#pcredit{display:none;position:fixed;right:0.5rem;bottom:calc(var(--cb,0px) + 0.5rem);max-width:62vw;padding:0.1875rem 0.625rem;font-size:.7rem;line-height:1.3;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:62.4375rem;z-index:6}
 #pcredit a{color:var(--accent)}
-.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px}
-.hero{position:relative;text-align:center;padding:34px 0 26px}
+.nav{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;padding-bottom:0.625rem}
+.hero{position:relative;text-align:center;padding:2.125rem 0 1.625rem}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 15% 25%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 35%,color-mix(in srgb,var(--a1) 20%,transparent),transparent 40%)}
-.hero h1{font-size:clamp(2.2rem,7vw,4rem);letter-spacing:-.03em;line-height:1.03;margin:14px 0}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);letter-spacing:-.03em;line-height:1.03;margin:0.875rem 0}
 .hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.eyebrow{display:inline-block;background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-size:.85rem;color:var(--mut);font-weight:700}
-.lead{max-width:560px;margin:0 auto 22px;color:var(--mut);font-size:1.1rem}
-.joinbox{display:flex;gap:8px;max-width:420px;margin:0 auto 6px;background:var(--card);border:1px solid var(--line);padding:8px;border-radius:16px}
+.eyebrow{display:inline-block;background:var(--card);border:1px solid var(--line);padding:0.25rem 0.75rem;border-radius:62.4375rem;font-size:.85rem;color:var(--mut);font-weight:700}
+.lead{max-width:35rem;margin:0 auto 1.375rem;color:var(--mut);font-size:1.1rem}
+.joinbox{display:flex;gap:0.5rem;max-width:26.25rem;margin:0 auto 0.375rem;background:var(--card);border:1px solid var(--line);padding:0.5rem;border-radius:1rem}
 .joinbox input{min-width:0;flex:1;border:0;background:transparent;font-size:1.2rem;text-align:center;letter-spacing:.15em;font-weight:800}
-.sec{font-size:1.6rem;margin:44px 0 14px}
-.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.act{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.sec{font-size:1.6rem;margin:2.75rem 0 0.875rem}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.375rem,1fr));gap:0.875rem}
+.act{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.125rem;display:flex;flex-direction:column;gap:0.5rem;align-items:flex-start}
 .act h3{margin:0}.act p{margin:0;color:var(--mut)}.act .ic{font-size:2.2rem;line-height:1}
 .act.soon{opacity:.6;border-style:dashed}
-.badge{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
-.foot{text-align:center;color:var(--mut);margin-top:50px;font-size:.9rem}
-.pw{display:flex;gap:8px}.pw input{flex:1}
+.badge{font-size:.7rem;font-weight:800;padding:2px 0.5rem;border-radius:62.4375rem;background:var(--accent);color:#fff}
+.foot{text-align:center;color:var(--mut);margin-top:3.125rem;font-size:.9rem}
+.pw{display:flex;gap:0.5rem}.pw input{flex:1}
 .gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
-.or{text-align:center;color:var(--mut);margin:12px 0;font-size:.85rem}
+.or{text-align:center;color:var(--mut);margin:0.75rem 0;font-size:.85rem}
 .link{background:none;color:var(--accent);padding:0;border:0;text-decoration:underline;font-weight:700;font-size:inherit}
-.cloud{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;min-height:240px;padding:14px;line-height:1.1}
+.cloud{display:flex;flex-wrap:wrap;gap:0.375rem 1.125rem;justify-content:center;align-items:center;min-height:15rem;padding:0.875rem;line-height:1.1}
 .wd{font-weight:800;cursor:pointer}
-textarea{font:inherit;width:100%;padding:10px 12px;border-radius:calc(10px*var(--rs,1));border:1px solid var(--line);background:var(--field);color:var(--ink)}
+textarea{font:inherit;width:100%;padding:0.625rem 0.75rem;border-radius:calc(0.625rem*var(--rs,1));border:1px solid var(--line);background:var(--field);color:var(--ink)}
 details.card summary{cursor:pointer;font-weight:800}
 #orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 #orbs::before,#orbs::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.42;will-change:transform}
@@ -109,32 +109,32 @@ details.card summary{cursor:pointer;font-weight:800}
 #orbs::after{right:-30vmax;bottom:-30vmax;background:radial-gradient(circle,var(--accent2) 0,transparent 62%);animation:drift2 34s ease-in-out infinite alternate}
 @keyframes drift1{to{transform:translate(18vmax,14vmax)}}
 @keyframes drift2{to{transform:translate(-16vmax,-12vmax)}}
-.card,.act,.joinbox,#credit,#pcredit{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.05),0 10px 32px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+.card,.act,.joinbox,#credit,#pcredit{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.05),0 0.625rem 2rem rgba(0,0,0,.35);-webkit-backdrop-filter:blur(0.75rem) saturate(150%);backdrop-filter:blur(0.75rem) saturate(150%)}
 .card,.act{position:relative}
 .card::before,.act::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.16),transparent 55%)}
-.ans{box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.hero h1,.hero .lead,.sec,.q{text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.ans{box-shadow:0 0.375rem 1.25rem rgba(0,0,0,.35)}
+.hero h1,.hero .lead,.sec,.q{text-shadow:0 2px 0.875rem rgba(0,0,0,.5)}
 #qrov{position:fixed;inset:0;z-index:50;background:#fff;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #qrov svg{width:min(92vw,92vh);height:auto}
-@media(max-width:520px){.card,.act,.joinbox,#credit,#pcredit{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+@media(max-width:520px){.card,.act,.joinbox,#credit,#pcredit{-webkit-backdrop-filter:blur(0.5rem);backdrop-filter:blur(0.5rem)}}
 @media(prefers-reduced-transparency:reduce){.card,.act,.joinbox,#credit,#pcredit{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1c1a3a}}
-.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
 @media(max-width:820px){.wgrid{grid-template-columns:1fr}}
-#wc{width:min(100%,560px);height:auto;aspect-ratio:1/1;display:block;margin:0 auto}
-.sw{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:4px;border:2px solid rgba(255,255,255,.6);vertical-align:middle}
-#wwin{position:fixed;inset:0;z-index:60;background:rgba(5,4,15,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-#wwin .card{max-width:520px;width:100%;text-align:center}
-.wname{font-size:clamp(2rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em;word-break:break-word;line-height:1.1;margin:8px 0 14px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.wl{margin:8px 0 0;padding-left:22px;max-height:220px;overflow:auto}
-.opt2{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.opt2 input{margin-top:4px;accent-color:var(--accent)}
-.card.gold{background:linear-gradient(135deg,#fff3b8,#f8cd4f 45%,#d9971b);color:#3a2800;border:1px solid #ffe58a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 34px rgba(247,201,72,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
+#wc{width:min(100%,35rem);height:auto;aspect-ratio:1/1;display:block;margin:0 auto}
+.sw{display:inline-block;width:1.375rem;height:1.375rem;border-radius:50%;margin-right:0.25rem;border:2px solid rgba(255,255,255,.6);vertical-align:middle}
+#wwin{position:fixed;inset:0;z-index:60;background:rgba(5,4,15,.72);display:flex;align-items:center;justify-content:center;padding:1rem}
+#wwin .card{max-width:32.5rem;width:100%;text-align:center}
+.wname{font-size:clamp(2rem,9vw,3.8rem);font-weight:800;letter-spacing:-.02em;word-break:break-word;line-height:1.1;margin:0.5rem 0 0.875rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl{margin:0.5rem 0 0;padding-left:1.375rem;max-height:13.75rem;overflow:auto}
+.opt2{display:flex;gap:0.5rem;align-items:flex-start;margin:0.375rem 0}.opt2 input{margin-top:0.25rem;accent-color:var(--accent)}
+.card.gold{background:linear-gradient(135deg,#fff3b8,#f8cd4f 45%,#d9971b);color:#3a2800;border:1px solid #ffe58a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0.625rem 2.125rem rgba(247,201,72,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
 .card.gold::before{background:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.55),transparent 55%)}
 .card.gold h3{color:#3a2800}
 .card.gold button.ghost{color:#3a2800;background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.75)}
-.gold .wl{list-style:none;padding:0;margin:10px 0 0;max-height:260px;overflow:auto}
-.gold .wl li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:800;word-break:break-word}
+.gold .wl{list-style:none;padding:0;margin:0.625rem 0 0;max-height:16.25rem;overflow:auto}
+.gold .wl li{display:flex;gap:0.625rem;align-items:center;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);border-radius:0.75rem;padding:0.5rem 0.75rem;margin-bottom:0.375rem;font-weight:800;word-break:break-word}
 .gold .wl li.new{background:rgba(255,255,255,.78);box-shadow:0 0 0 2px #fff4c2;animation:pop .4s}
-.gold .wn{min-width:26px;height:26px;border-radius:50%;background:#3a2800;color:#ffd75e;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+.gold .wn{min-width:1.625rem;height:1.625rem;border-radius:50%;background:#3a2800;color:#ffd75e;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
 body.arcade{background:#000;background-image:none!important}
 body.arcade #orbs,body.arcade #bg,body.arcade #pcredit{display:none}
 .arcade .card,.arcade .act{background:#0a0a0a;border:2px solid #ffd400;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#ffd400}
@@ -145,49 +145,82 @@ body.arcade #orbs,body.arcade #bg,body.arcade #pcredit{display:none}
 .arcade button:not(.ghost):not(.danger){background:#ffd400;color:#000;box-shadow:none}
 .arcade button.ghost{background:#000;color:#ffd400;border:1px solid #ffd400}
 .arcade .badge{background:#ffd400;color:#000}
-.sstrip{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:10px 0}
-.sstrip span{width:20px;height:22px;font:700 12px/22px monospace;text-align:center;border:1px solid #6b5a00;color:#8a7400;border-radius:3px}
+.sstrip{display:flex;flex-wrap:wrap;gap:0.1875rem;justify-content:center;margin:0.625rem 0}
+.sstrip span{width:1.25rem;height:1.375rem;font:700 0.75rem/1.375rem monospace;text-align:center;border:1px solid #6b5a00;color:#8a7400;border-radius:0.1875rem}
 .sstrip span.on{background:#ffd400;color:#000;border-color:#ffd400}
 .chip.sn{background:#000;border:1px solid #ffd400;color:#ffd400}
-#sc{width:min(100%,520px);height:auto;aspect-ratio:1/1;display:block;margin:10px auto;background:#000;border:3px solid #ffd400;touch-action:none}
-.dpad{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
-.dpad .r{display:flex;gap:44px}
-.dpad button{width:64px;height:54px;font-size:1.4rem}
+#sc{width:min(100%,32.5rem);height:auto;aspect-ratio:1/1;display:block;margin:0.625rem auto;background:#000;border:0.1875rem solid #ffd400;touch-action:none}
+.dpad{display:flex;flex-direction:column;align-items:center;gap:0.375rem;margin-top:0.5rem}
+.dpad .r{display:flex;gap:2.75rem}
+.dpad button{width:4rem;height:3.375rem;font-size:1.4rem}
 @media(pointer:fine){.dpad{display:none}}
-.ft{margin-top:56px;padding:28px 22px 16px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.ftg{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:24px}
-.ft h4{margin:0 0 10px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.ft a{display:block;color:var(--ink);text-decoration:none;padding:3px 0;opacity:.85;cursor:pointer}
+.ft{margin-top:3.5rem;padding:1.75rem 1.375rem 1rem;border-radius:1.375rem;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(0.75rem);backdrop-filter:blur(0.75rem)}
+.ftg{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:1.5rem}
+.ft h4{margin:0 0 0.625rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ft a{display:block;color:var(--ink);text-decoration:none;padding:0.1875rem 0;opacity:.85;cursor:pointer}
 .ft a:hover{opacity:1;color:var(--accent2)}
-.sl,.ft a.sl{display:inline-block;color:var(--ink);text-decoration:none;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:.85rem;font-weight:700}
+.sl,.ft a.sl{display:inline-block;color:var(--ink);text-decoration:none;margin:0 0.375rem 0.375rem 0;padding:0.3125rem 0.75rem;border-radius:62.4375rem;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:.85rem;font-weight:700}
 .sl.off{opacity:.45;cursor:default}
-.ftbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}
+.ftbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-top:1.375rem;padding-top:0.875rem;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}
 .arcade .ft{background:#0a0a0a;border:2px solid #ffd400;-webkit-backdrop-filter:none;backdrop-filter:none}
 .arcade .ft a,.arcade .ft h4,.arcade .ftbar,.arcade .ft p{color:#d9c25a}
-.doc{max-width:760px;margin:0 auto}
-.doc h2{margin:10px 0 4px;font-size:2rem}.doc h3{margin:24px 0 6px}
-.doc p,.doc li{color:#d6d3f0;line-height:1.6}.doc ul{padding-left:20px}.doc a{color:var(--accent2)}
-.ph{background:rgba(255,212,0,.22);padding:0 4px;border-radius:4px}
+.doc{max-width:47.5rem;margin:0 auto}
+.doc h2{margin:0.625rem 0 0.25rem;font-size:2rem}.doc h3{margin:1.5rem 0 0.375rem}
+.doc p,.doc li{color:#d6d3f0;line-height:1.6}.doc ul{padding-left:1.25rem}.doc a{color:var(--accent2)}
+.ph{background:rgba(255,212,0,.22);padding:0 0.25rem;border-radius:0.25rem}
 @media(max-width:820px){.ftg{grid-template-columns:1fr 1fr}.ftb{grid-column:1/-1}}
 /* galaxy button */
-.gx{white-space:nowrap;flex-shrink:0;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 22px;border:0;overflow:hidden;isolation:isolate;border-radius:calc(12px*var(--rs,1));background:transparent;color:#fff;font-weight:800;letter-spacing:.01em;box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .15s,box-shadow .2s}
-.gx:hover{transform:translateY(-1px) scale(1.02);box-shadow:0 8px 34px color-mix(in srgb,var(--accent2) 55%,transparent)}
+.gx{white-space:nowrap;flex-shrink:0;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:2.625rem;padding:0.625rem 1.375rem;border:0;overflow:hidden;isolation:isolate;border-radius:calc(0.75rem*var(--rs,1));background:transparent;color:#fff;font-weight:800;letter-spacing:.01em;box-shadow:0 0.375rem 1.5rem color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .15s,box-shadow .2s}
+.gx:hover{transform:translateY(-1px) scale(1.02);box-shadow:0 0.5rem 2.125rem color-mix(in srgb,var(--accent2) 55%,transparent)}
 .gx:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .gx .spark{position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;z-index:-3;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0 58%,var(--accent) 72%,var(--accent2) 86%,#fff 94%,transparent 100%);animation:gx-rot 3.2s linear infinite}
-.gx .backdrop{position:absolute;inset:2px;z-index:-2;border-radius:calc(10px*var(--rs,1));background:radial-gradient(130% 160% at 25% 15%,color-mix(in srgb,var(--accent) 55%,#0a0620) 0%,color-mix(in srgb,var(--accent) 22%,#080518) 55%,#05030f 100%)}
-.gx .galaxy__container,.gx .galaxy{position:absolute;inset:2px;z-index:-1;overflow:hidden;border-radius:calc(10px*var(--rs,1));pointer-events:none}
-.gx .star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9)}
+.gx .backdrop{position:absolute;inset:2px;z-index:-2;border-radius:calc(0.625rem*var(--rs,1));background:radial-gradient(130% 160% at 25% 15%,color-mix(in srgb,var(--accent) 55%,#0a0620) 0%,color-mix(in srgb,var(--accent) 22%,#080518) 55%,#05030f 100%)}
+.gx .galaxy__container,.gx .galaxy{position:absolute;inset:2px;z-index:-1;overflow:hidden;border-radius:calc(0.625rem*var(--rs,1));pointer-events:none}
+.gx .star{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0.25rem rgba(255,255,255,.9)}
 .gx .star--static{width:2px;height:2px;animation:gx-tw 2.4s ease-in-out infinite}
 .gx .star--static:nth-child(2){animation-delay:.6s}.gx .star--static:nth-child(3){animation-delay:1.2s}.gx .star--static:nth-child(4){animation-delay:1.8s}
 .gx .galaxy__ring{position:absolute;left:50%;top:50%;width:0;height:0;animation:gx-spin 16s linear infinite}
 .gx .galaxy__ring .star{left:0;top:0;width:var(--s);height:var(--s);opacity:.85;transform:rotate(calc(var(--a)*1deg)) translateX(calc(var(--r)*1px))}
-.gx .text{position:relative;z-index:1;text-shadow:0 0 10px rgba(255,255,255,.35)}
+.gx .text{position:relative;z-index:1;text-shadow:0 0 0.625rem rgba(255,255,255,.35)}
 .gx:hover .galaxy__ring{animation-duration:6s}
 .gx :is(.spark,.galaxy__ring,.star--static){animation-play-state:paused}
 .gx:hover :is(.spark,.galaxy__ring,.star--static),.gx:focus-visible :is(.spark,.galaxy__ring,.star--static),.gx.live :is(.spark,.galaxy__ring,.star--static){animation-play-state:running}
 @keyframes gx-rot{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes gx-spin{to{transform:rotate(360deg)}}
 @keyframes gx-tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.4)}}
+html{font-size:min(250%,max(100%,calc(.625vw + 8px)))}
+body{min-height:100dvh;overflow-x:hidden}
+.logo{font-size:clamp(1.7rem,5.2vh,2.6rem)}
+.q{font-size:clamp(1.35rem,min(4.4vw,5.2vh),3.4rem);margin:clamp(.5rem,2.2vh,1.4rem) 0 clamp(.7rem,2.8vh,1.7rem);overflow-wrap:anywhere}
+.grid{gap:clamp(.5rem,1.5vh,1rem)}
+.ans{min-height:clamp(3.3rem,11vh,9rem);font-size:clamp(1rem,min(2.3vw,3.3vh),2rem);overflow-wrap:anywhere}
+.ans b{font-size:clamp(1.3rem,3.6vh,2.2rem)}
+.bar{margin:.5rem 0 clamp(.5rem,1.8vh,1.2rem)}
+.lb{padding:.55rem .9rem;margin-bottom:.4rem;gap:.6rem;overflow-wrap:anywhere}
+.pin{font-size:clamp(2.6rem,min(14vw,15vh),7rem)}
+.lobby{display:grid;gap:1rem}
+.lobby .card{margin:0}
+.lobby #qr{width:clamp(8rem,26vh,15rem)}
+.rv{display:grid;gap:1rem}
+.lbs{display:grid;gap:0 .8rem}
+.wch{display:flex;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.wch>div:first-child{min-width:0;flex:1}
+.wch .q{text-align:left;margin:0 0 .4rem}
+.wch #qr{flex:none;width:clamp(6.5rem,17vh,12rem);margin:0}
+.cloud{min-height:clamp(11rem,38vh,46rem)}
+details.dtl{margin:.8rem 0}
+details.dtl>summary{cursor:pointer;font-weight:800;padding:.6rem .2rem}
+.podium div{overflow-wrap:anywhere;min-width:0}
+#sc{width:min(100%,32.5rem,max(12rem,calc(100dvh - 27rem)))}
+#wc{width:min(100%,35rem,max(16rem,calc(100dvh - 10rem)))}
+@media(min-width:900px){.lobby{grid-template-columns:1fr 1fr;align-items:start}.rv{grid-template-columns:1.5fr 1fr;align-items:start}.lbs{grid-template-columns:1fr 1fr}}
+@media(max-height:800px){#sc{width:min(100%,32.5rem,max(12rem,calc(100dvh - 22.5rem)))}.snp{display:none}.dpad{flex-direction:row;justify-content:center;gap:.5rem}.dpad .r{gap:.5rem}.dpad button{width:3.4rem;height:2.7rem}.sstrip{margin:.4rem 0}}
+@media(min-width:700px) and (min-height:700px){.ans{min-height:clamp(3.3rem,15vh,12rem)}}
+.hero::before{display:none}
+.nav button{white-space:nowrap}
+@media(max-width:520px){.hs{display:none}.nav .logo{font-size:1.6rem}.nav button{padding:.55rem .8rem}.nav{gap:.4rem}}
+@media(max-width:520px){.ans{min-height:clamp(3rem,9.5vh,5rem)}}
+@media(max-height:480px){.ans{min-height:2.8rem;font-size:.95rem}.q{font-size:1.2rem;margin:.3rem 0 .5rem}.bar{margin:.3rem 0}.lobby .card,.card{padding:.7rem}main{padding-top:.4rem}.sub{margin-bottom:.6rem}.hero{padding:1rem 0}.logo{font-size:1.5rem}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -232,7 +265,7 @@ function avOf(u){var a=u&&u.user_metadata&&u.user_metadata.avatar;return AV.inde
 function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
-function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
+function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:0.375rem"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
 function leave(){musicStop();document.body.classList.remove("arcade");snStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
@@ -330,7 +363,7 @@ function validTheme(id){return typeof id==="string"&&Object.prototype.hasOwnProp
 function lastTheme(){try{return validTheme(localStorage.getItem("quizan.theme"))}catch(e){return "fun"}}
 function sendTheme(){if(H)send({t:"th",id:H.theme,bg:H.bg||null})}
 function themeCard(){
-  return '<div class="card center"><h3>Theme</h3><div class="themes">'+TORDER.map(function(id,i){return '<button type="button" class="th'+(id===H.theme?' sel':'')+'" onclick="pickTheme('+i+')">'+THEMES[id].i+'<small>'+THEMES[id].n+'</small></button>'}).join("")+'</div><div class="row" style="margin-top:14px"><input type="text" id="bq" class="grow" maxlength="40" placeholder="Or search any photo, e.g. mountains or football"><button onclick="searchBg()">Set photo</button></div><p id="bmsg" class="small" style="color:var(--mut);margin:8px 0 0"></p><button class="ghost" id="breset" style="display:none;margin-top:8px" onclick="resetBg()">Use the theme photo</button><p class="small" style="color:var(--mut);margin:10px 0 0">Everyone in the game sees the theme and photo you pick.</p></div>';
+  return '<div class="card center"><h3>Theme</h3><div class="themes">'+TORDER.map(function(id,i){return '<button type="button" class="th'+(id===H.theme?' sel':'')+'" onclick="pickTheme('+i+')">'+THEMES[id].i+'<small>'+THEMES[id].n+'</small></button>'}).join("")+'</div><div class="row" style="margin-top:0.875rem"><input type="text" id="bq" class="grow" maxlength="40" placeholder="Or search any photo, e.g. mountains or football"><button onclick="searchBg()">Set photo</button></div><p id="bmsg" class="small" style="color:var(--mut);margin:0.5rem 0 0"></p><button class="ghost" id="breset" style="display:none;margin-top:0.5rem" onclick="resetBg()">Use the theme photo</button><p class="small" style="color:var(--mut);margin:0.625rem 0 0">Everyone in the game sees the theme and photo you pick.</p></div>';
 }
 function pickTheme(i){
   var id=TORDER[i];H.theme=id;if(!H.custom)H.bg=null;
@@ -388,10 +421,10 @@ async function audius(path){
 }
 function curLabel(){return H&&H.track?"♪ "+esc(H.track.title)+" by "+esc(H.track.artist):"Built-in loop"}
 function musicCard(){
-  return '<div class="card center"><h3>Background music</h3><p class="sub" id="mcur" style="margin:0 0 10px">'+curLabel()+'</p><div class="row" style="justify-content:center"><button class="ghost" onclick="openMusic()">Browse Audius</button><button class="ghost" onclick="pickLoop()">Use built-in loop</button></div><div id="mpanel"></div></div>';
+  return '<div class="card center"><h3>Background music</h3><p class="sub" id="mcur" style="margin:0 0 0.625rem">'+curLabel()+'</p><div class="row" style="justify-content:center"><button class="ghost" onclick="openMusic()">Browse Audius</button><button class="ghost" onclick="pickLoop()">Use built-in loop</button></div><div id="mpanel"></div></div>';
 }
 function openMusic(){
-  document.getElementById("mpanel").innerHTML='<div class="row" style="margin-top:12px"><input type="text" id="ms" class="grow" placeholder="Search songs, artists or moods"><button onclick="searchMusic()">Search</button></div><div id="mres" style="margin-top:10px;text-align:left"></div><p class="small" style="color:var(--mut)">Music streams from Audius. Artists are credited on screen.</p>';
+  document.getElementById("mpanel").innerHTML='<div class="row" style="margin-top:0.75rem"><input type="text" id="ms" class="grow" placeholder="Search songs, artists or moods"><button onclick="searchMusic()">Search</button></div><div id="mres" style="margin-top:0.625rem;text-align:left"></div><p class="small" style="color:var(--mut)">Music streams from Audius. Artists are credited on screen.</p>';
   document.getElementById("ms").addEventListener("keydown",function(e){if(e.key==="Enter")searchMusic()});
   loadTracks("/tracks/trending?limit=20");
 }
@@ -414,11 +447,11 @@ function pickLoop(){if(!H)return;H.track=null;setTrack(null);sendTrack(true);doc
 /* ---------- AI helper (Supabase Edge Function "ai-quiz") ---------- */
 function aiPanel(){
   function sel(id,opts,def){return '<select id="'+id+'" style="width:auto">'+opts.map(function(o){return '<option'+(o[0]===def?' selected':'')+' value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select>'}
-  return '<details class="card" id="aid"><summary>✨ Create with AI</summary><div style="margin-top:12px">'+(user?'':'<p class="sub" style="margin:0 0 10px">Log in to use AI quiz creation.</p>')+
-  '<label class="small" for="aiq">Topic</label><input type="text" id="aiq" maxlength="300" placeholder="e.g. The solar system, for 10-year-olds"><div style="height:10px"></div>'+
+  return '<details class="card" id="aid"><summary>✨ Create with AI</summary><div style="margin-top:0.75rem">'+(user?'':'<p class="sub" style="margin:0 0 0.625rem">Log in to use AI quiz creation.</p>')+
+  '<label class="small" for="aiq">Topic</label><input type="text" id="aiq" maxlength="300" placeholder="e.g. The solar system, for 10-year-olds"><div style="height:0.625rem"></div>'+
   '<label class="small" for="ain">Or paste notes to base the quiz on (optional)</label><textarea id="ain" maxlength="6000" rows="4"></textarea>'+
-  '<div class="row" style="margin-top:10px">'+sel("aic",[[5,"5 questions"],[8,"8 questions"],[10,"10 questions"],[15,"15 questions"]],8)+sel("aid2",[["easy","Easy"],["medium","Medium"],["hard","Hard"]],"medium")+sel("aia",[[2,"2 answers"],[3,"3 answers"],[4,"4 answers"],[5,"5 answers"]],4)+'<input type="text" id="ail" value="English" maxlength="30" style="width:110px" aria-label="Language"></div>'+
-  '<div class="row" style="margin-top:12px"><button type="button" onclick="aiGenerate()">Generate</button></div><p class="small" id="aist" style="color:var(--mut)"></p></div></details>';
+  '<div class="row" style="margin-top:0.625rem">'+sel("aic",[[5,"5 questions"],[8,"8 questions"],[10,"10 questions"],[15,"15 questions"]],8)+sel("aid2",[["easy","Easy"],["medium","Medium"],["hard","Hard"]],"medium")+sel("aia",[[2,"2 answers"],[3,"3 answers"],[4,"4 answers"],[5,"5 answers"]],4)+'<input type="text" id="ail" value="English" maxlength="30" style="width:6.875rem" aria-label="Language"></div>'+
+  '<div class="row" style="margin-top:0.75rem"><button type="button" onclick="aiGenerate()">Generate</button></div><p class="small" id="aist" style="color:var(--mut)"></p></div></details>';
 }
 async function aiCall(body){
   if(!user)return {error:"Log in to use AI."};
@@ -453,7 +486,7 @@ async function wcIdeas(){
   var d=await aiCall({mode:"prompts",topic:t});
   if(d.error){box.innerHTML='<span class="small" style="color:var(--a0)">'+esc(d.error)+'</span>';return}
   WCI=d.ideas;
-  box.innerHTML=WCI.map(function(x,i){return '<button type="button" class="ghost" style="text-align:left;margin:4px 4px 0 0" onclick="wcPick('+i+')">'+esc(x)+'</button>'}).join("");
+  box.innerHTML=WCI.map(function(x,i){return '<button type="button" class="ghost" style="text-align:left;margin:0.25rem 0.25rem 0 0" onclick="wcPick('+i+')">'+esc(x)+'</button>'}).join("");
 }
 function wcPick(i){document.getElementById("wp").value=WCI[i]||""}
 
@@ -470,13 +503,13 @@ function hex2(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16
 function inkFor(h){var c=hex2(h);return (c[0]*299+c[1]*587+c[2]*114)/1000>150?"#1d1b3a":"#ffffff"}
 function wheelScreen(){
   leave();wInit();
-  app.innerHTML=header()+'<div class="wgrid"><div class="card center"><canvas id="wc" width="900" height="900" role="img" aria-label="Spin wheel"></canvas><div class="row" style="justify-content:center;margin-top:12px"><button id="wspin" onclick="wSpin()">Spin the wheel</button></div></div>'+
-  '<div><div class="card gold" id="wgold" style="display:none"><div class="row"><h3 class="grow" style="margin:0">🏆 Winners</h3><button class="ghost" id="wrs" onclick="wRestore()">Restore removed</button><button class="ghost" onclick="wClearWin()">Clear</button></div><ol class="wl" id="wlist"></ol></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Names</h3><span class="chip" id="wcn"></span></div><textarea id="wn" rows="8" style="margin-top:10px" placeholder="One name per line"></textarea>'+
-  '<div class="row" style="margin-top:10px"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="wFile(this)"></label><button class="ghost" onclick="wClear()">Clear names</button></div><p class="small" id="wmsg" style="color:var(--mut);margin:8px 0 0">Names go in the first column. A column titled “Name” is used if there is one.</p></div>'+
-  '<div class="card"><h3 style="margin:0 0 8px">Center image</h3><div class="row"><label class="ghost" style="cursor:pointer;display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Add image<input type="file" accept="image/*" style="display:none" onchange="wImg(this)"></label><button class="ghost" onclick="wImgClear()">Remove image</button></div><p class="small" style="color:var(--mut);margin:8px 0 0" id="wsw">Without an image the wheel is red, green, blue and yellow. With one, the wheel takes its colors from the image.</p></div>'+
-  '<div class="card"><h3 style="margin:0 0 6px">After each draw</h3><label class="opt2"><input type="radio" name="wm" value="keep" onchange="wMode(this.value)"><span>Keep winners on the wheel (they can win again)</span></label><label class="opt2"><input type="radio" name="wm" value="remove" onchange="wMode(this.value)"><span>Remove the winner automatically</span></label></div>'+
+  app.innerHTML=header()+'<div class="wgrid"><div class="card center"><canvas id="wc" width="900" height="900" role="img" aria-label="Spin wheel"></canvas><div class="row" style="justify-content:center;margin-top:0.75rem"><button id="wspin" onclick="wSpin()">Spin the wheel</button></div></div>'+
+  '<div><div class="card gold" id="wgold" style="display:none"><div class="row"><h3 class="grow" style="margin:0">🏆 Winners</h3><button class="ghost" id="wrs" onclick="wRestore()">Restore removed</button><button class="ghost" onclick="wClearWin()">Clear</button></div><ol class="wl" id="wlist"></ol></div><div class="card"><div class="row"><h3 class="grow" style="margin:0">Names</h3><span class="chip" id="wcn"></span></div><textarea id="wn" rows="8" style="margin-top:0.625rem" placeholder="One name per line"></textarea>'+
+  '<div class="row" style="margin-top:0.625rem"><label class="ghost" style="cursor:pointer;display:inline-block;padding:0.625rem 1rem;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="wFile(this)"></label><button class="ghost" onclick="wClear()">Clear names</button></div><p class="small" id="wmsg" style="color:var(--mut);margin:0.5rem 0 0">Names go in the first column. A column titled “Name” is used if there is one.</p></div>'+
+  '<div class="card"><h3 style="margin:0 0 0.5rem">Center image</h3><div class="row"><label class="ghost" style="cursor:pointer;display:inline-block;padding:0.625rem 1rem;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));font-weight:700;background:rgba(255,255,255,.08)">Add image<input type="file" accept="image/*" style="display:none" onchange="wImg(this)"></label><button class="ghost" onclick="wImgClear()">Remove image</button></div><p class="small" style="color:var(--mut);margin:0.5rem 0 0" id="wsw">Without an image the wheel is red, green, blue and yellow. With one, the wheel takes its colors from the image.</p></div>'+
+  '<div class="card"><h3 style="margin:0 0 0.375rem">After each draw</h3><label class="opt2"><input type="radio" name="wm" value="keep" onchange="wMode(this.value)"><span>Keep winners on the wheel (they can win again)</span></label><label class="opt2"><input type="radio" name="wm" value="remove" onchange="wMode(this.value)"><span>Remove the winner automatically</span></label></div>'+
   '</div></div>';
-  app.style.maxWidth="1040px";
+  app.style.maxWidth="65rem";
   var ta=document.getElementById("wn");ta.value=W.names.join("\n");
   ta.addEventListener("input",function(){if(W.spinning)return;W.names=ta.value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).slice(0,500);wUpdate(false)});
   document.querySelector('input[name="wm"][value="'+W.mode+'"]').checked=true;
@@ -648,8 +681,8 @@ function cards(list){
 }
 function arcade(){
   leave();document.body.classList.add("arcade");
-  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Arcade</h2><p class="sub">Quick games you can play right now. New games are coming.</p><div class="acts">'+cards(GAMES)+'</div>'+footer();
-  app.style.maxWidth="1040px";
+  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:0.875rem 0 0.25rem">Arcade</h2><p class="sub">Quick games you can play right now. New games are coming.</p><div class="acts">'+cards(GAMES)+'</div>'+footer();
+  app.style.maxWidth="65rem";
 }
 var SN=null,SK=null,AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ",GR=20,CS=24;
 function snInit(){
@@ -671,12 +704,12 @@ function snakeGame(){
   leave();document.body.classList.add("arcade");
   var best=0;try{best=+(localStorage.getItem("quizan.snake")||0)}catch(e){}
   snInit();
-  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Alphabet Snake</h2><p class="sub" style="margin:0 0 10px">Eat the letters in order, A to Z. After Z it starts again at A. Walls and your own tail are deadly. Use the arrow keys or WASD, or swipe.</p>'+
-  '<div class="card center" style="padding:12px"><div class="row" style="justify-content:space-between"><span class="chip sn">Letters <b id="ssc">0</b></span><span class="chip sn">Next <b id="snx" style="font-size:1.3em">A</b></span><span class="chip sn">Best <b id="sbe">'+best+'</b></span></div>'+
+  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:0.875rem 0 0.25rem">Alphabet Snake</h2><p class="sub snp" style="margin:0 0 0.625rem">Eat the letters in order, A to Z. After Z it starts again at A. Walls and your own tail are deadly. Use the arrow keys or WASD, or swipe.</p>'+
+  '<div class="card center" style="padding:0.75rem"><div class="row" style="justify-content:space-between"><span class="chip sn">Letters <b id="ssc">0</b></span><span class="chip sn">Next <b id="snx" style="font-size:1.3em">A</b></span><span class="chip sn">Best <b id="sbe">'+best+'</b></span></div>'+
   '<div class="sstrip" id="sstrip">'+AL.split("").map(function(l){return "<span>"+l+"</span>"}).join("")+'</div><canvas id="sc" width="480" height="480"></canvas>'+
   '<div class="dpad"><button class="ghost" onclick="snDir(0,-1)" aria-label="Up">▲</button><div class="r"><button class="ghost" onclick="snDir(-1,0)" aria-label="Left">◀</button><button class="ghost" onclick="snDir(1,0)" aria-label="Right">▶</button></div><button class="ghost" onclick="snDir(0,1)" aria-label="Down">▼</button></div>'+
-  '<div class="row" style="justify-content:center;margin-top:10px"><button id="sgo" onclick="snToggle()">Start</button><button class="ghost" onclick="arcade()">Arcade</button></div></div>';
-  app.style.maxWidth="760px";
+  '<div class="row" style="justify-content:center;margin-top:0.625rem"><button id="sgo" onclick="snToggle()">Start</button><button class="ghost" onclick="arcade()">Arcade</button></div></div>';
+  app.style.maxWidth="47.5rem";
   SK=function(e){
     var m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
     if(e.key===" "||m[e.key])e.preventDefault();
@@ -784,7 +817,7 @@ function socials(){
   }).join("");
 }
 function footer(){
-  return '<footer class="ft"><div class="ftg"><div class="ftb"><div class="logo" onclick="home()">Quiz<i>an</i></div><p class="sub" style="margin:8px 0 14px;max-width:320px">One home for live quizzes, word clouds, lucky draws and arcade games. Built for classrooms, teams and events.</p><div>'+socials()+'</div></div>'+
+  return '<footer class="ft"><div class="ftg"><div class="ftb"><div class="logo" onclick="home()">Quiz<i>an</i></div><p class="sub" style="margin:0.5rem 0 0.875rem;max-width:20rem">One home for live quizzes, word clouds, lucky draws and arcade games. Built for classrooms, teams and events.</p><div>'+socials()+'</div></div>'+
   '<div><h4>Activities</h4><a onclick="library()">Live quiz</a><a onclick="wcSetup()">Word cloud</a><a onclick="wheelScreen()">Spin the wheel</a><a onclick="arcade()">Arcade</a></div>'+
   '<div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact</a></div>'+
   '<div><h4>Legal</h4><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a></div>'+
@@ -806,7 +839,7 @@ function contactPage(){
   var ok=SITE.email.charAt(0)!=="[";
   docPage("Contact us",'<p>Questions, feedback, partnership ideas or a privacy request? Send us a message.</p>',[
     ["Email",ok?'<p><a href="mailto:'+esc(SITE.email)+'">'+esc(SITE.email)+'</a></p>':'<p>'+ph(SITE.email)+'</p>'],
-    ["Send a message",'<div class="card"><label class="small" for="cn">Your name</label><input type="text" id="cn" maxlength="60"><div style="height:10px"></div><label class="small" for="ce">Your email</label><input type="text" id="ce" inputmode="email" maxlength="100"><div style="height:10px"></div><label class="small" for="cm">Message</label><textarea id="cm" rows="5" maxlength="2000"></textarea><div class="row" style="margin-top:12px"><button onclick="contactSend()">Send</button></div><p class="small" id="cerr" style="color:var(--mut)">This opens your email app with the message ready to send.</p></div>'],
+    ["Send a message",'<div class="card"><label class="small" for="cn">Your name</label><input type="text" id="cn" maxlength="60"><div style="height:0.625rem"></div><label class="small" for="ce">Your email</label><input type="text" id="ce" inputmode="email" maxlength="100"><div style="height:0.625rem"></div><label class="small" for="cm">Message</label><textarea id="cm" rows="5" maxlength="2000"></textarea><div class="row" style="margin-top:0.75rem"><button onclick="contactSend()">Send</button></div><p class="small" id="cerr" style="color:var(--mut)">This opens your email app with the message ready to send.</p></div>'],
     ["Follow us",'<div>'+socials()+'</div>']
   ]);
 }
@@ -889,13 +922,13 @@ var ACTS=[
 ];
 function home(){
   leave();authOpen=false;
-  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div><button class="ghost" onclick="arcade()">🎮 Arcade</button>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
+  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div><button class="ghost" onclick="arcade()">🎮<span class="hs"> Arcade</span></button>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
   var acts=cards(ACTS),games=cards(GAMES);
   var steps=[["1. Create","Build a quiz or ask a question in under a minute."],["2. Share","Show the PIN or QR code. Players join from any phone."],["3. Play live","Watch answers and scores update in real time."]].map(function(x){return `<div class="act"><h3>${x[0]}</h3><p>${x[1]}</p></div>`}).join("");
   var feats=[["🎨","Eight themes","From corporate to ocean, with matching photo backgrounds."],["🎵","Background music","Pick tracks from Audius or use the built-in loop."],["🦊","Avatars","Players choose a profile picture. No account needed."]].map(function(x){return `<div class="act"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`}).join("");
-  app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 8px"></p><button onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Explore activities</button></section>`+
+  app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 0.5rem"></p><button onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Explore activities</button></section>`+
   `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">Arcade</h2><div class="acts">${games}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div>${footer()}`;
-  app.style.maxWidth="1040px";
+  app.style.maxWidth="65rem";
   document.getElementById("hp").addEventListener("keydown",function(e){if(e.key==="Enter")quickJoin()});
 }
 function quickJoin(){
@@ -908,7 +941,7 @@ function quickJoin(){
 var WCL=[];
 function wcSetup(){
   leave();
-  app.innerHTML=header()+'<div class="card"><h2>Word cloud</h2><p class="sub" style="margin:0 0 12px">Ask one open question. Everyone answers with short words, and a live cloud grows on your screen.</p><label class="small" for="wp">Your question</label><input type="text" id="wp" maxlength="120" placeholder="e.g. One word to describe your Monday"><div style="margin-top:8px"><button type="button" class="ghost" onclick="wcIdeas()">✨ Suggest ideas</button><div id="wci"></div></div><div style="height:10px"></div><label class="small" for="wm">Words per person</label><select id="wm" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><div class="row" style="margin-top:14px"><button onclick="hostWC()">Start</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err" style="color:var(--a0)"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Word cloud</h2><p class="sub" style="margin:0 0 0.75rem">Ask one open question. Everyone answers with short words, and a live cloud grows on your screen.</p><label class="small" for="wp">Your question</label><input type="text" id="wp" maxlength="120" placeholder="e.g. One word to describe your Monday"><div style="margin-top:0.5rem"><button type="button" class="ghost" onclick="wcIdeas()">✨ Suggest ideas</button><div id="wci"></div></div><div style="height:0.625rem"></div><label class="small" for="wm">Words per person</label><select id="wm" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><div class="row" style="margin-top:0.875rem"><button onclick="hostWC()">Start</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err" style="color:var(--a0)"></p></div>';
 }
 function hostWC(){
   var p=document.getElementById("wp").value.trim(),m=+document.getElementById("wm").value;
@@ -919,7 +952,10 @@ function hostWC(){
   applyTheme(H.theme,null);fetchBg(H.theme);
   if(!connect(pin,"host",null,null,"wc"))return;
   var url=location.origin+location.pathname+"?pin="+pin;
-  app.innerHTML=header()+'<h2 class="q" style="margin-bottom:8px">'+esc(p)+'</h2><p class="center sub" style="margin:0 0 10px">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN <b style="color:var(--accent);font-size:1.4em;letter-spacing:.08em">'+pin+'</b></p><div class="card"><div class="cloud" id="cloud"></div></div><div class="row" style="justify-content:center;margin-bottom:14px"><span class="chip" id="wcn"></span><button class="ghost" id="wct" onclick="wcToggle()">Close submissions</button><button class="ghost" onclick="wcClear()">Clear all</button><button class="danger" onclick="endGame()">End</button></div><div class="card center"><div id="qr" onclick="qrZoom()"></div><p class="sub small">Scan to join. Tap the code to enlarge it. Tap a word in the cloud to remove it.</p></div>'+themeCard()+musicCard();
+  app.innerHTML=header()+'<div class="wch"><div><h2 class="q">'+esc(p)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN <b style="color:var(--accent);font-size:1.4em;letter-spacing:.08em">'+pin+'</b></p><p class="sub small" style="margin:0.375rem 0 0">Scan the code or tap it to enlarge. Tap a word in the cloud to remove it.</p></div><div id="qr" onclick="qrZoom()" title="Tap to enlarge"></div></div>'+
+  '<div class="card"><div class="cloud" id="cloud"></div></div><div class="row" style="justify-content:center;margin-bottom:0.75rem"><span class="chip" id="wcn"></span><button class="ghost" id="wct" onclick="wcToggle()">Close submissions</button><button class="ghost" onclick="wcClear()">Clear all</button><button class="danger" onclick="endGame()">End</button></div>'+
+  '<details class="dtl"><summary>🎨 Theme, photo and music</summary>'+themeCard()+musicCard()+'</details>';
+  app.style.maxWidth="80rem";
   try{drawQR(url)}catch(e){}
   var bq=document.getElementById("bq");if(bq)bq.addEventListener("keydown",function(e){if(e.key==="Enter")searchBg()});
   wcRender();
@@ -930,7 +966,7 @@ function wcRender(){
   var ks=Object.keys(H.words).filter(function(k){return !H.hidden[k]}).sort(function(a,b){return H.words[b]-H.words[a]}),tot=0;
   WCL=ks;var mx=ks.length?H.words[ks[0]]:1;
   for(var k in H.words)tot+=H.words[k];
-  el.innerHTML=ks.length?ks.map(function(w,i){return '<span class="wd" style="font-size:'+(18+Math.round(54*Math.sqrt(H.words[w]/mx)))+'px;color:var(--a'+(i%5)+')" title="Click to remove" onclick="wcHide('+i+')">'+esc(w)+'</span>'}).join(""):'<span class="sub">Waiting for answers…</span>';
+  el.innerHTML=ks.length?ks.map(function(w,i){return '<span class="wd" style="font-size:'+(1.1+3.3*Math.sqrt(H.words[w]/mx)).toFixed(2)+'rem;color:var(--a'+(i%5)+')" title="Click to remove" onclick="wcHide('+i+')">'+esc(w)+'</span>'}).join(""):'<span class="sub">Waiting for answers…</span>';
   var n=document.getElementById("wcn");if(n)n.textContent=H.players.length+" players, "+tot+" words";
 }
 function wcHide(i){if(H&&WCL[i]){H.hidden[WCL[i]]=1;wcRender()}}
@@ -947,7 +983,7 @@ function wcMsg(p){
 function wcPlayer(){
   var w=P&&P.wc;if(!w)return;
   if(!document.getElementById("wi")){
-    app.innerHTML=header()+'<div class="card center"><h2>'+esc(w.p)+'</h2><input type="text" id="wi" maxlength="24" placeholder="Type a word or short phrase"><div style="height:10px"></div><button id="wsend" onclick="wcSend()">Send</button><p id="wl" class="sub" style="margin:12px 0 0"></p></div>';
+    app.innerHTML=header()+'<div class="card center"><h2>'+esc(w.p)+'</h2><input type="text" id="wi" maxlength="24" placeholder="Type a word or short phrase"><div style="height:0.625rem"></div><button id="wsend" onclick="wcSend()">Send</button><p id="wl" class="sub" style="margin:0.75rem 0 0"></p></div>';
     document.getElementById("wi").addEventListener("keydown",function(e){if(e.key==="Enter")wcSend()});
   }
   var ok=w.o&&P.left>0;
@@ -963,9 +999,9 @@ function wcSend(){
 /* ---------- home & builder ---------- */
 function library(){
   leave();authOpen=false;
-  var h=header()+'<div class="row" style="margin:0 0 6px"><span class="grow sub" style="margin:0">'+(user?(avOf(user)||'🙂')+' Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="profileScreen()">Edit profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
-  h+='<h2 style="margin:16px 0 10px">My quizzes</h2>';
-  h+='<div class="row" style="margin-bottom:16px"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
+  var h=header()+'<div class="row" style="margin:0 0 0.375rem"><span class="grow sub" style="margin:0">'+(user?(avOf(user)||'🙂')+' Signed in as <b>'+esc(user.email)+'</b>':'Quizzes are saved in this browser only.')+'</span>'+(user?'<button class="ghost" onclick="profileScreen()">Edit profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="authScreen()">Log in or sign up</button>')+'</div>';
+  h+='<h2 style="margin:1rem 0 0.625rem">My quizzes</h2>';
+  h+='<div class="row" style="margin-bottom:1rem"><button onclick="joinScreen()">Join a game</button><button class="ghost" onclick="newQuiz()">Create a quiz</button></div>';
   if(!quizzes.length)h+='<div class="card empty">No quizzes yet. Create your first one.</div>';
   quizzes.forEach(function(z,i){
     h+='<div class="card row"><div class="grow"><h3>'+esc(z.title)+'</h3><span class="sub" style="margin:0">'+z.questions.length+' questions</span></div>'+
@@ -996,7 +1032,7 @@ function builder(){
   draft.questions.forEach(function(q,i){
     h+='<div class="card"><div class="row"><h3 class="grow">Question '+(i+1)+'</h3>'+(draft.questions.length>1?'<button class="danger" onclick="rmQ('+i+')">Remove</button>':'')+'</div>'+
     '<input type="text" id="q'+i+'" value="'+esc(q.q)+'" placeholder="Type your question">'+
-    '<p class="small" style="margin:10px 0 0;color:var(--mut)">Fill in 1 to 5 answers and select the correct one.</p>';
+    '<p class="small" style="margin:0.625rem 0 0;color:var(--mut)">Fill in 1 to 5 answers and select the correct one.</p>';
     for(var k=0;k<q.o.length;k++){
       h+='<div class="opt"><input type="radio" name="c'+i+'" value="'+k+'" aria-label="Correct answer '+(k+1)+'"'+(q.c===k?" checked":"")+'><input type="text" id="o'+i+'_'+k+'" value="'+esc(q.o[k])+'" placeholder="Answer '+(k+1)+'">'+(q.o.length>1?'<button type="button" class="danger" onclick="rmOpt('+i+','+k+')" aria-label="Remove answer '+(k+1)+'">✕</button>':'')+'</div>';
     }
@@ -1056,14 +1092,14 @@ function authScreen(){signInScreen()}
 function signInScreen(){
   if(!sb){alert("Could not load the account library. Check your internet connection.");return}
   leave();authOpen=true;
-  app.innerHTML=header()+'<div class="card"><h2>Log in</h2>'+gBtn()+'<label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:10px"></div>'+pwField("pw","Password","current-password")+
-  '<div class="row" style="margin-top:14px"><button onclick="doSignIn()">Log in</button><button class="ghost" onclick="home()">Back</button></div><p class="small" style="margin:12px 0 0"><button class="link" onclick="forgotScreen()">Forgot password?</button></p><p class="small" id="err"></p><p class="small">New to Quizan? <button class="link" onclick="signUpScreen()">Create an account</button></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Log in</h2>'+gBtn()+'<label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:0.625rem"></div>'+pwField("pw","Password","current-password")+
+  '<div class="row" style="margin-top:0.875rem"><button onclick="doSignIn()">Log in</button><button class="ghost" onclick="home()">Back</button></div><p class="small" style="margin:0.75rem 0 0"><button class="link" onclick="forgotScreen()">Forgot password?</button></p><p class="small" id="err"></p><p class="small">New to Quizan? <button class="link" onclick="signUpScreen()">Create an account</button></p></div>';
 }
 function signUpScreen(){
   if(!sb){alert("Could not load the account library. Check your internet connection.");return}
   leave();authOpen=true;curAv=randAv();
-  app.innerHTML=header()+'<div class="card"><h2>Create your account</h2>'+gBtn()+'<label class="small" for="dn">Display name</label><input type="text" id="dn" maxlength="15" autocomplete="nickname"><div style="height:10px"></div><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:10px"></div>'+pwField("pw","Password (at least 6 characters)","new-password")+
-  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Choose an avatar</p>'+avGrid()+'<div class="row" style="margin-top:14px"><button onclick="doSignUp()">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err"></p><p class="small">Already have an account? <button class="link" onclick="signInScreen()">Log in</button></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Create your account</h2>'+gBtn()+'<label class="small" for="dn">Display name</label><input type="text" id="dn" maxlength="15" autocomplete="nickname"><div style="height:0.625rem"></div><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div style="height:0.625rem"></div>'+pwField("pw","Password (at least 6 characters)","new-password")+
+  '<p class="small" style="margin:0.875rem 0 0.375rem;color:var(--mut)">Choose an avatar</p>'+avGrid()+'<div class="row" style="margin-top:0.875rem"><button onclick="doSignUp()">Sign up</button><button class="ghost" onclick="home()">Back</button></div><p class="small" id="err"></p><p class="small">Already have an account? <button class="link" onclick="signInScreen()">Log in</button></p></div>';
 }
 async function doSignIn(){
   var em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value;
@@ -1082,7 +1118,7 @@ async function doSignUp(){
 }
 function forgotScreen(){
   leave();authOpen=true;
-  app.innerHTML=header()+'<div class="card"><h2>Reset your password</h2><p class="sub" style="margin:0 0 12px">Enter your email and we’ll send you a link to choose a new password.</p><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div class="row" style="margin-top:14px"><button onclick="doForgot()">Send reset link</button><button class="ghost" onclick="signInScreen()">Back</button></div><p class="small" id="err"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Reset your password</h2><p class="sub" style="margin:0 0 0.75rem">Enter your email and we’ll send you a link to choose a new password.</p><label class="small" for="em">Email</label><input type="text" id="em" inputmode="email" autocomplete="email"><div class="row" style="margin-top:0.875rem"><button onclick="doForgot()">Send reset link</button><button class="ghost" onclick="signInScreen()">Back</button></div><p class="small" id="err"></p></div>';
 }
 async function doForgot(){
   var em=document.getElementById("em").value.trim();
@@ -1092,7 +1128,7 @@ async function doForgot(){
   if(r.error)msg(r.error.message);else msg("If an account exists for that email, a reset link is on its way.",1);
 }
 function recoveryScreen(){
-  app.innerHTML=header()+'<div class="card"><h2>Choose a new password</h2>'+pwField("rp1","New password (at least 6 characters)","new-password")+'<div style="height:10px"></div>'+pwField("rp2","Confirm new password","new-password")+'<div class="row" style="margin-top:14px"><button onclick="doRecover()">Save password</button></div><p class="small" id="err"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Choose a new password</h2>'+pwField("rp1","New password (at least 6 characters)","new-password")+'<div style="height:0.625rem"></div>'+pwField("rp2","Confirm new password","new-password")+'<div class="row" style="margin-top:0.875rem"><button onclick="doRecover()">Save password</button></div><p class="small" id="err"></p></div>';
 }
 async function doRecover(){
   var a=document.getElementById("rp1").value,b=document.getElementById("rp2").value;
@@ -1105,8 +1141,8 @@ async function doRecover(){
 function profileScreen(){
   leave();curAv=avOf(user)||AV[0];
   var nm=(user.user_metadata&&user.user_metadata.name)||"";
-  app.innerHTML=header()+'<div class="card"><h2>Edit profile</h2><p class="sub" style="margin:0 0 10px">'+esc(user.email)+'</p><label class="small" for="dn">Display name (your default nickname in games)</label><input type="text" id="dn" maxlength="15" value="'+esc(nm)+'">'+
-  '<p class="small" style="margin:14px 0 6px;color:var(--mut)">Avatar</p>'+avGrid()+'<div class="row" style="margin-top:14px"><button onclick="saveProfile()">Save</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+  app.innerHTML=header()+'<div class="card"><h2>Edit profile</h2><p class="sub" style="margin:0 0 0.625rem">'+esc(user.email)+'</p><label class="small" for="dn">Display name (your default nickname in games)</label><input type="text" id="dn" maxlength="15" value="'+esc(nm)+'">'+
+  '<p class="small" style="margin:0.875rem 0 0.375rem;color:var(--mut)">Avatar</p>'+avGrid()+'<div class="row" style="margin-top:0.875rem"><button onclick="saveProfile()">Save</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
 }
 async function saveProfile(){
   var r=await sb.auth.updateUser({data:{avatar:curAv,name:document.getElementById("dn").value.trim()}});
@@ -1173,9 +1209,10 @@ function hostLive(i){
   applyTheme(H.theme,null);fetchBg(H.theme);
   if(!connect(pin,"host"))return;
   var url=location.origin+location.pathname+"?pin="+pin;
-  app.innerHTML=header()+'<div class="card center"><h2>'+esc(H.z.title)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div>'+
-  '<div id="qr" onclick="qrZoom()" title="Tap to enlarge"></div><p class="sub small">Scan to join. Tap the code to enlarge it.</p><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist"></div>'+
-  '<div class="row" style="justify-content:center;margin-top:16px"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div>'+themeCard()+musicCard();
+  app.innerHTML=header()+'<div class="lobby"><div class="card center"><h2>'+esc(H.z.title)+'</h2><p class="sub" style="margin:0">Join at <b>'+esc(location.host+location.pathname)+'</b> with PIN</p><div class="pin">'+pin+'</div><div id="qr" onclick="qrZoom()" title="Tap to enlarge"></div><p class="sub small" style="margin:0">Scan to join. Tap the code to enlarge it.</p></div>'+
+  '<div class="card center"><h3><span id="cnt">0</span> players joined</h3><div class="chips" id="plist" style="max-height:34vh;overflow:auto"></div><div class="row" style="justify-content:center;margin-top:1rem"><button id="go" onclick="hostNext()" disabled>Start game</button><button class="ghost" onclick="home()">Cancel</button></div></div></div>'+
+  '<details class="dtl"><summary>🎨 Theme, photo and music</summary>'+themeCard()+musicCard()+'</details>';
+  app.style.maxWidth="80rem";
   try{drawQR(url)}catch(e){}
   var bq=document.getElementById("bq");if(bq)bq.addEventListener("keydown",function(e){if(e.key==="Enter")searchBg()});
 }
@@ -1223,6 +1260,7 @@ function hostAsk(){
   '<div class="bar"><div id="fill" style="width:100%"></div></div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<div class="ans c'+k+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'</div>'});
   app.innerHTML=h+'</div>';
+  app.style.maxWidth="80rem";
   clearInterval(timer);
   timer=setInterval(function(){
     var left=H.total-(Date.now()-H.start);
@@ -1249,9 +1287,10 @@ function hostReveal(){
   if(!H.open)return;H.open=false;clearInterval(timer);
   var q=H.z.questions[H.n],st=standings(),last=H.n===H.z.questions.length-1;
   send({t:"r",c:q.c,res:st.res});
-  var h=header()+'<h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
+  var h=header()+'<div class="rv"><div><h2 class="q">'+esc(q.q)+'</h2><div class="grid">';
   q.o.forEach(function(o,k){h+='<div class="ans c'+k+(k===q.c?' right':'')+'" style="'+(k===q.c?'':'opacity:.4')+'"><b>'+SHAPES[k]+'</b>'+esc(o)+'<span class="n">'+H.counts[k]+'</span></div>'});
-  app.innerHTML=h+'</div><h3 style="margin-top:22px">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:14px"><div class="chip" id="cd" style="display:inline-block;margin-bottom:10px"></div><div class="row" style="justify-content:center"><button onclick="hostNext()">'+(last?"Show podium now":"Next now")+'</button><button class="ghost" id="pz" onclick="autoToggle()">Pause</button><button class="danger" onclick="endGame()">End game</button></div></div>';
+  app.innerHTML=h+'</div></div><div><h3 style="margin:0 0 0.5rem">Leaderboard</h3>'+lbHtml(st.list,5)+'<div class="center" style="margin-top:0.875rem"><div class="chip" id="cd" style="display:inline-block;margin-bottom:0.625rem"></div><div class="row" style="justify-content:center"><button onclick="hostNext()">'+(last?"Show podium now":"Next now")+'</button><button class="ghost" id="pz" onclick="autoToggle()">Pause</button><button class="danger" onclick="endGame()">End game</button></div></div></div></div>';
+  app.style.maxWidth="80rem";
   H.auto=true;H.until=Date.now()+5000;
   timer=setInterval(function(){
     if(!H||!H.auto)return;
@@ -1268,10 +1307,11 @@ function autoToggle(){
   if(!H.auto&&c)c.textContent="Paused";
 }
 function hostEnd(){
-  var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=[190,150,120],cols=["#e8a30c","#aab4c0","#c98a4b"],med=["🥇","🥈","🥉"];
+  var st=standings(),top=st.list.slice(0,3),order=[1,0,2],hts=["clamp(9rem,27vh,24rem)","clamp(7rem,21vh,19rem)","clamp(5.5rem,16vh,15rem)"],cols=["#e8a30c","#aab4c0","#c98a4b"],med=["🥇","🥈","🥉"];
   send({t:"e",res:st.res});
-  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+'px;background:'+cols[i]+';color:#1d1b3a"><span style="font-size:1.6rem;display:block">'+med[i]+'</span>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
-  app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div>'+lbHtml(st.list,10)+'<div class="center" style="margin-top:14px"><button onclick="library()">Back to quizzes</button></div>';
+  var pod=order.filter(function(i){return top[i]}).map(function(i){return '<div style="height:'+hts[i]+';background:'+cols[i]+';color:#1d1b3a"><span style="font-size:1.6rem;display:block">'+med[i]+'</span>'+'<span style="font-size:2rem;display:block">'+top[i].av+'</span>'+esc(top[i].name)+'<small>'+top[i].s+' pts</small></div>'}).join("");
+  app.innerHTML=header()+'<h2 class="center">Final results</h2><div class="podium">'+pod+'</div><div class="lbs">'+lbHtml(st.list,10)+'</div><div class="center" style="margin-top:0.875rem"><button onclick="library()">Back to quizzes</button></div>';
+  app.style.maxWidth="80rem";
   tone(SND.win);confetti();musicStop();
 }
 
@@ -1280,15 +1320,15 @@ function joinScreen(){
   leave();
   var pin=new URLSearchParams(location.search).get("pin")||(J&&J.pin)||"",nm=(J&&J.name)||(user&&user.user_metadata&&user.user_metadata.name)||"";
   app.innerHTML=header()+'<div class="card"><h2>Join a game</h2><label class="small" for="jp">Game PIN</label><input type="text" id="jp" inputmode="numeric" maxlength="6" value="'+esc(pin)+'">'+
-  '<div style="height:10px"></div><label class="small" for="jn">Your nickname</label><input type="text" id="jn" maxlength="15" value="'+esc(nm)+'">'+
-  '<div class="row" style="margin-top:14px"><button onclick="doJoin()">Next</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
+  '<div style="height:0.625rem"></div><label class="small" for="jn">Your nickname</label><input type="text" id="jn" maxlength="15" value="'+esc(nm)+'">'+
+  '<div class="row" style="margin-top:0.875rem"><button onclick="doJoin()">Next</button><button class="ghost" onclick="home()">Back</button></div><p id="err" class="small" style="color:var(--a0)"></p></div>';
 }
 function doJoin(){
   var pin=document.getElementById("jp").value.trim(),name=document.getElementById("jn").value.trim();
   if(!/^\d{6}$/.test(pin)||!name){document.getElementById("err").textContent="Enter the 6-digit PIN and a nickname.";return}
   J={pin:pin,name:name};curAv=avOf(user)||randAv();
   app.innerHTML=header()+'<div class="card center"><h2>Pick your avatar</h2><p class="sub">Hi, '+esc(name)+'!</p>'+avGrid()+
-  '<div class="row" style="justify-content:center;margin-top:16px"><button onclick="goJoin()">Join game</button><button class="ghost" onclick="joinScreen()">Back</button></div></div>';
+  '<div class="row" style="justify-content:center;margin-top:1rem"><button onclick="goJoin()">Join game</button><button class="ghost" onclick="joinScreen()">Back</button></div></div>';
 }
 function goJoin(){
   var pin=J.pin,name=J.name;
@@ -1315,7 +1355,7 @@ function playerMsg(p){
     P.start=Date.now();P.locked=false;
     var h=header()+'<p class="sub center">Pick your answer</p><div class="grid">';
     p.o.forEach(function(o,k){h+='<button class="ans c'+k+'" onclick="pAns('+k+')"><b>'+SHAPES[k]+'</b>'+esc(o)+'</button>'});
-    app.innerHTML=h+'</div><div class="center" style="margin-top:14px"><button class="ghost" onclick="leaveGame()">Leave game</button></div>';
+    app.innerHTML=h+'</div><div class="center" style="margin-top:0.875rem"><button class="ghost" onclick="leaveGame()">Leave game</button></div>';
   }else if(p.t==="x"){musicStop();wait("The host ended the game.","Thanks for playing!");
   }else if(p.t==="r"){
     var r=p.res[ME];
