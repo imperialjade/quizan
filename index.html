@@ -135,6 +135,25 @@ details.card summary{cursor:pointer;font-weight:800}
 .gold .wl li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-weight:800;word-break:break-word}
 .gold .wl li.new{background:rgba(255,255,255,.78);box-shadow:0 0 0 2px #fff4c2;animation:pop .4s}
 .gold .wn{min-width:26px;height:26px;border-radius:50%;background:#3a2800;color:#ffd75e;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+body.arcade{background:#000;background-image:none!important}
+body.arcade #orbs,body.arcade #bg,body.arcade #pcredit{display:none}
+.arcade .card,.arcade .act{background:#0a0a0a;border:2px solid #ffd400;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#ffd400}
+.arcade .card::before,.arcade .act::before{display:none}
+.arcade .sub,.arcade .act p{color:#d9c25a}
+.arcade .act h3{color:#ffd400}
+.arcade .logo i{color:#ffd400}
+.arcade button:not(.ghost):not(.danger){background:#ffd400;color:#000;box-shadow:none}
+.arcade button.ghost{background:#000;color:#ffd400;border:1px solid #ffd400}
+.arcade .badge{background:#ffd400;color:#000}
+.sstrip{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:10px 0}
+.sstrip span{width:20px;height:22px;font:700 12px/22px monospace;text-align:center;border:1px solid #6b5a00;color:#8a7400;border-radius:3px}
+.sstrip span.on{background:#ffd400;color:#000;border-color:#ffd400}
+.chip.sn{background:#000;border:1px solid #ffd400;color:#ffd400}
+#sc{width:min(100%,520px);height:auto;aspect-ratio:1/1;display:block;margin:10px auto;background:#000;border:3px solid #ffd400;touch-action:none}
+.dpad{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.dpad .r{display:flex;gap:44px}
+.dpad button{width:64px;height:54px;font-size:1.4rem}
+@media(pointer:fine){.dpad{display:none}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -180,7 +199,7 @@ function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
 function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:6px"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
-function leave(){musicStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
+function leave(){musicStop();document.body.classList.remove("arcade");snStop();clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
 var THEMES={
@@ -584,6 +603,129 @@ function closeWin(){
   if(W&&W.pend>=0&&W.pend<W.names.length){W.removed.push(W.names.splice(W.pend,1)[0]);W.pend=-1;wUpdate(true);wList()}
 }
 
+/* ---------- arcade ---------- */
+var GAMES=[
+{i:"🐍",n:"Alphabet Snake",d:"Eat every letter from A to Z, then start again at A.",b:"Play",f:"snakeGame()"},
+{i:"🧠",n:"Memory match",d:"Flip cards and find the pairs."},
+{i:"⚡",n:"Reaction rush",d:"Tap as fast as you can."}
+];
+function cards(list){
+  return list.map(function(a){return a.f?`<div class="act"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><button onclick="${a.f}">${a.b}</button></div>`:`<div class="act soon"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><span class="badge">Coming soon</span></div>`}).join("");
+}
+function arcade(){
+  leave();document.body.classList.add("arcade");
+  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Arcade</h2><p class="sub">Quick games you can play right now. New games are coming.</p><div class="acts">'+cards(GAMES)+'</div>';
+  app.style.maxWidth="1040px";
+}
+var SN=null,SK=null,AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ",GR=20,CS=24;
+function snInit(){
+  SN={body:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],lab:[null,null,null],dir:{x:1,y:0},next:null,eaten:0,over:false,run:false,food:null,tm:null,ms:150,fresh:true};
+  snFood();
+}
+function snStop(){
+  if(SN&&SN.tm){clearInterval(SN.tm);SN.tm=null;SN.run=false}
+  if(SK){document.removeEventListener("keydown",SK);SK=null}
+}
+function snFood(){
+  var used={},free=[];
+  SN.body.forEach(function(p){used[p.x+","+p.y]=1});
+  for(var y=0;y<GR;y++)for(var x=0;x<GR;x++)if(!used[x+","+y])free.push({x:x,y:y});
+  if(!free.length){SN.food=null;snOver();return}
+  var c=free[rnd(free.length)];SN.food={x:c.x,y:c.y,l:AL[SN.eaten%26]};
+}
+function snakeGame(){
+  leave();document.body.classList.add("arcade");
+  var best=0;try{best=+(localStorage.getItem("quizan.snake")||0)}catch(e){}
+  snInit();
+  app.innerHTML=header()+'<h2 style="color:#ffd400;margin:14px 0 4px">Alphabet Snake</h2><p class="sub" style="margin:0 0 10px">Eat the letters in order, A to Z. After Z it starts again at A. Walls and your own tail are deadly. Use the arrow keys or WASD, or swipe.</p>'+
+  '<div class="card center" style="padding:12px"><div class="row" style="justify-content:space-between"><span class="chip sn">Letters <b id="ssc">0</b></span><span class="chip sn">Next <b id="snx" style="font-size:1.3em">A</b></span><span class="chip sn">Best <b id="sbe">'+best+'</b></span></div>'+
+  '<div class="sstrip" id="sstrip">'+AL.split("").map(function(l){return "<span>"+l+"</span>"}).join("")+'</div><canvas id="sc" width="480" height="480"></canvas>'+
+  '<div class="dpad"><button class="ghost" onclick="snDir(0,-1)" aria-label="Up">▲</button><div class="r"><button class="ghost" onclick="snDir(-1,0)" aria-label="Left">◀</button><button class="ghost" onclick="snDir(1,0)" aria-label="Right">▶</button></div><button class="ghost" onclick="snDir(0,1)" aria-label="Down">▼</button></div>'+
+  '<div class="row" style="justify-content:center;margin-top:10px"><button id="sgo" onclick="snToggle()">Start</button><button class="ghost" onclick="arcade()">Arcade</button></div></div>';
+  app.style.maxWidth="760px";
+  SK=function(e){
+    var m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+    if(e.key===" "||m[e.key])e.preventDefault();
+    if(e.key===" "){snToggle();return}
+    if(m[e.key])snDir(m[e.key][0],m[e.key][1]);
+  };
+  document.addEventListener("keydown",SK);
+  var c=document.getElementById("sc"),tx=0,ty=0;
+  c.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  c.addEventListener("touchend",function(e){
+    var t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+    if(Math.abs(dx)<20&&Math.abs(dy)<20){if(SN&&!SN.run)snToggle();return}
+    if(Math.abs(dx)>Math.abs(dy))snDir(dx>0?1:-1,0);else snDir(0,dy>0?1:-1);
+  },{passive:true});
+  snUI();snDraw();
+}
+function snRun(){
+  if(!SN)return;
+  clearInterval(SN.tm);SN.run=true;SN.fresh=false;SN.tm=setInterval(snTick,SN.ms);snUI();
+}
+function snToggle(){
+  if(!SN||SN.over){snInit();snRun();return}
+  if(SN.run){clearInterval(SN.tm);SN.run=false;snUI();snDraw()}else snRun();
+}
+function snDir(dx,dy){
+  if(!SN||SN.over)return;
+  if(dx===-SN.dir.x&&dy===-SN.dir.y)return;
+  SN.next={x:dx,y:dy};
+  if(!SN.run)snRun();
+}
+function snTick(){
+  if(SN.next){SN.dir=SN.next;SN.next=null}
+  var h=SN.body[0],nx=h.x+SN.dir.x,ny=h.y+SN.dir.y,ate=SN.food&&nx===SN.food.x&&ny===SN.food.y;
+  if(nx<0||ny<0||nx>=GR||ny>=GR||SN.body.some(function(p,i){return p.x===nx&&p.y===ny&&(ate||i<SN.body.length-1)}))return snOver();
+  SN.body.unshift({x:nx,y:ny});
+  if(ate){
+    SN.lab.push(SN.food.l);SN.eaten++;tone([[780,0,.06],[1040,.05,.07]]);
+    SN.ms=Math.max(65,150-SN.eaten*2);clearInterval(SN.tm);SN.tm=setInterval(snTick,SN.ms);
+    snFood();snUI();
+  }else SN.body.pop();
+  snDraw();
+}
+function snOver(){
+  clearInterval(SN.tm);SN.tm=null;SN.run=false;SN.over=true;
+  try{var b=+(localStorage.getItem("quizan.snake")||0);if(SN.eaten>b)localStorage.setItem("quizan.snake",String(SN.eaten))}catch(e){}
+  tone(SND.bad);snUI();snDraw();
+}
+function snUI(){
+  var g=function(id){return document.getElementById(id)};
+  if(!g("ssc"))return;
+  g("ssc").textContent=SN.eaten;g("snx").textContent=AL[SN.eaten%26];
+  var best=0;try{best=+(localStorage.getItem("quizan.snake")||0)}catch(e){}
+  g("sbe").textContent=Math.max(best,SN.eaten);
+  var lit=(SN.eaten>0&&SN.eaten%26===0)?26:SN.eaten%26;
+  Array.prototype.forEach.call(g("sstrip").children,function(el,i){el.classList.toggle("on",i<lit)});
+  g("sgo").textContent=SN.over?"Play again":(SN.run?"Pause":(SN.fresh?"Start":"Resume"));
+}
+function snDraw(){
+  var c=document.getElementById("sc");if(!c||!SN)return;
+  var x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);
+  x.textAlign="center";x.textBaseline="middle";
+  if(SN.food){
+    var f=SN.food;
+    x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(f.x*CS+3,f.y*CS+3,CS-6,CS-6);
+    x.fillStyle="#fff";x.font="bold 18px monospace";x.fillText(f.l,f.x*CS+CS/2,f.y*CS+CS/2+1);
+  }
+  SN.body.forEach(function(p,i){
+    x.fillStyle="#ffd400";x.fillRect(p.x*CS+1,p.y*CS+1,CS-2,CS-2);
+    if(SN.lab[i]){x.fillStyle="#000";x.font="bold 15px monospace";x.fillText(SN.lab[i],p.x*CS+CS/2,p.y*CS+CS/2+1)}
+  });
+  var h=SN.body[0],d=SN.dir,ex=d.y?[-5,5]:[0,0],ey=d.x?[-5,5]:[0,0];
+  x.fillStyle="#000";
+  for(var k=0;k<2;k++){x.beginPath();x.arc(h.x*CS+CS/2+d.x*4+ex[k],h.y*CS+CS/2+d.y*4+ey[k],2.4,0,6.3);x.fill()}
+  if(SN.over||!SN.run){
+    x.fillStyle="rgba(0,0,0,.72)";x.fillRect(0,0,c.width,c.height);
+    x.fillStyle="#ffd400";x.font="bold 40px monospace";
+    x.fillText(SN.over?"GAME OVER":(SN.fresh?"READY?":"PAUSED"),c.width/2,c.height/2-14);
+    x.font="bold 18px monospace";
+    x.fillText(SN.over?SN.eaten+" letters. Press Space to retry":"Press Space, a key or tap to go",c.width/2,c.height/2+28);
+  }
+}
+
 /* ---------- landing page ---------- */
 var ACTS=[
 {i:"❓",n:"Live quiz",d:"Fast questions with points, leaderboards and a podium.",b:"Create a quiz",f:"library()"},
@@ -594,12 +736,12 @@ var ACTS=[
 ];
 function home(){
   leave();authOpen=false;
-  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
-  var acts=ACTS.map(function(a){return a.f?`<div class="act"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><button onclick="${a.f}">${a.b}</button></div>`:`<div class="act soon"><div class="ic">${a.i}</div><h3>${a.n}</h3><p>${a.d}</p><span class="badge">Coming soon</span></div>`}).join("");
+  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div><button class="ghost" onclick="arcade()">🎮 Arcade</button>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
+  var acts=cards(ACTS),games=cards(GAMES);
   var steps=[["1. Create","Build a quiz or ask a question in under a minute."],["2. Share","Show the PIN or QR code. Players join from any phone."],["3. Play live","Watch answers and scores update in real time."]].map(function(x){return `<div class="act"><h3>${x[0]}</h3><p>${x[1]}</p></div>`}).join("");
   var feats=[["🎨","Eight themes","From corporate to ocean, with matching photo backgrounds."],["🎵","Background music","Pick tracks from Audius or use the built-in loop."],["🦊","Avatars","Players choose a profile picture. No account needed."]].map(function(x){return `<div class="act"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`}).join("");
   app.innerHTML=nav+`<section class="hero"><span class="eyebrow">Live activities for classrooms, teams and events</span><h1>Get everyone <span class="hl">talking, voting and playing</span> together.</h1><p class="lead">Quizan is one home for live quizzes, word clouds and more. Everyone joins from their own phone. No app to install.</p><div class="joinbox"><input type="text" id="hp" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><button onclick="quickJoin()">Join game</button></div><p id="hperr" class="small" style="color:var(--a0);min-height:1.3em;margin:0 0 8px"></p><button class="ghost" onclick="document.getElementById('acts').scrollIntoView({behavior:'smooth'})">Hosting? Create an activity</button></section>`+
-  `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div><div class="foot">Quizan. One home for live activities.</div>`;
+  `<h2 class="sec" id="acts">Pick an activity</h2><div class="acts">${acts}</div><h2 class="sec">Arcade</h2><div class="acts">${games}</div><h2 class="sec">How it works</h2><div class="acts">${steps}</div><h2 class="sec">Make it yours</h2><div class="acts">${feats}</div><div class="foot">Quizan. One home for live activities.</div>`;
   app.style.maxWidth="1040px";
   document.getElementById("hp").addEventListener("keydown",function(e){if(e.key==="Enter")quickJoin()});
 }
