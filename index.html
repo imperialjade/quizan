@@ -253,6 +253,20 @@ body.arcade main{padding-bottom:1rem}
 .wmtopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem;margin-top:.8rem}
 .arcade button.wmt{display:flex;flex-direction:column;gap:.2rem;align-items:center;padding:.6rem .4rem;font-size:.9rem;text-align:center}
 @media(max-width:520px) and (max-height:720px){.arcade button.wmtile{min-height:2.3rem;padding:.2rem .35rem;font-size:.85rem}.wmgrid{gap:.3rem .6rem}.wmhead{margin:.4rem 0 .2rem}}
+#cb{position:fixed;left:.6rem;right:.6rem;bottom:.6rem;z-index:70;max-width:44rem;margin:0 auto;padding:.9rem 1rem;border-radius:1rem;background:linear-gradient(135deg,rgba(40,34,90,.97),rgba(20,16,50,.97));border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#cb p{margin:0 0 .6rem;font-size:.85rem;color:#d6d3f0;line-height:1.45}#cb a{color:var(--accent2)}
+#cb .row{justify-content:flex-end}
+body.hascb main{padding-bottom:11rem}
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:1rem 0}
+.kp{padding:.9rem;border-radius:1rem;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.kp b{display:block;font-size:1.8rem;line-height:1.1}.kp span{color:var(--mut);font-size:.8rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+.ar{position:relative;display:flex;justify-content:space-between;gap:.5rem;padding:.35rem .6rem;margin:.25rem 0;border-radius:.5rem;overflow:hidden;background:rgba(255,255,255,.04);overflow-wrap:anywhere}
+.ar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 32%,transparent)}
+.ar span,.ar b{position:relative}
+.trend{display:flex;align-items:flex-end;gap:2px;height:9rem}
+.bar2{flex:1;height:100%;display:flex;align-items:flex-end}
+.bar2 i{display:block;width:100%;background:linear-gradient(var(--accent2),var(--accent));border-radius:3px 3px 0 0}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -832,7 +846,7 @@ var SITE={
   owner:"[Your name or company]",
   email:"[your contact email]",
   country:"[Your country]",
-  updated:"30 November 2026",
+  updated:"4 December 2026",
   /* fill in h with each handle, without the @ */
   social:[
     {n:"Instagram",b:"https://instagram.com/",h:""},
@@ -854,7 +868,7 @@ function footer(){
   return '<footer class="ft"><div class="ftg"><div class="ftb"><div class="logo" onclick="home()">Quiz<i>an</i></div><p class="sub" style="margin:0.5rem 0 0.875rem;max-width:20rem">One home for live quizzes, word clouds, lucky draws and arcade games. Built for classrooms, teams and events.</p><div>'+socials()+'</div></div>'+
   '<div><h4>Activities</h4><a onclick="library()">Live quiz</a><a onclick="wcSetup()">Word cloud</a><a onclick="wheelScreen()">Spin the wheel</a><a onclick="arcade()">Arcade</a></div>'+
   '<div><h4>Company</h4><a href="#about">About</a><a href="#contact">Contact</a></div>'+
-  '<div><h4>Legal</h4><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a></div>'+
+  '<div><h4>Legal</h4><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a onclick="consentReset()">Cookie settings</a></div>'+
   '<div><h4>Credits</h4><a href="https://unsplash.com/?utm_source=Quizan&utm_medium=referral" target="_blank" rel="noopener">Photos by Unsplash</a><a href="https://audius.co" target="_blank" rel="noopener">Music via Audius</a></div></div>'+
   '<div class="ftbar"><span>© '+new Date().getFullYear()+' Quizan. All rights reserved.</span><a onclick="window.scrollTo({top:0,behavior:\'smooth\'})" style="display:inline">↑ Back to top</a></div></footer>';
 }
@@ -886,17 +900,17 @@ function contactSend(){
 }
 function privacyPage(){
   var o=ph(SITE.owner),em=ph(SITE.email);
-  docPage("Privacy Policy",'<p>Last updated: '+SITE.updated+'</p><p>This policy explains what information Quizan collects, why, and the choices you have. In short: players can join with just a nickname, we do not sell your data, and we do not use advertising trackers.</p>',[
+  docPage("Privacy Policy",'<p>Last updated: '+SITE.updated+'</p><p>This policy explains what information Quizan collects, why, and the choices you have. In short: players can join with just a nickname, we do not sell your data, and we do not use advertising trackers, and analytics beyond anonymous counts only runs if you accept.</p>',[
     ["1. Who we are",'<p>Quizan is operated by '+o+' (“we”, “us”). You can reach us at '+em+'.</p>'],
-    ["2. Information we collect",'<ul><li><b>Account details</b> (hosts who sign up): email address, password (stored in scrambled form by our login provider, so we never see it), display name and avatar. If you choose to sign in with Google, we receive your email address and basic profile from Google.</li><li><b>Content you save</b>: quizzes you create while logged in.</li><li><b>Players in live games</b>: the nickname and avatar a player chooses, and their answers and scores. This information travels through our real-time messaging service while the game runs. We do not store it in our database.</li><li><b>AI features</b>: the topic, notes and settings you submit are sent to an AI provider to generate quiz questions or ideas. We record only that a request was made (your user ID and the time) to apply daily limits. We do not save the text you submit.</li><li><b>On your device</b>: your browser stores settings and data locally, such as your theme, sound and music choices, quizzes saved while logged out, lucky-draw names, and game high scores. You can clear these in your browser settings.</li><li><b>Technical data</b>: like all websites, the services we rely on may process your IP address and basic device information to deliver the site and keep it secure.</li></ul><p>Files you pick for the lucky draw wheel (Excel, CSV and images) are read inside your browser and are not uploaded to our servers.</p>'],
+    ["2. Information we collect",'<ul><li><b>Account details</b> (hosts who sign up): email address, password (stored in scrambled form by our login provider, so we never see it), display name and avatar. If you choose to sign in with Google, we receive your email address and basic profile from Google.</li><li><b>Content you save</b>: quizzes you create while logged in.</li><li><b>Players in live games</b>: the nickname and avatar a player chooses, and their answers and scores. This information travels through our real-time messaging service while the game runs. We do not store it in our database.</li><li><b>AI features</b>: the topic, notes and settings you submit are sent to an AI provider to generate quiz questions or ideas. We record only that a request was made (your user ID and the time) to apply daily limits. We do not save the text you submit.</li><li><b>On your device</b>: your browser stores settings and data locally, such as your theme, sound and music choices, quizzes saved while logged out, lucky-draw names, and game high scores. You can clear these in your browser settings.</li><li><b>Usage analytics</b>: anonymous counts of which screens and activities are used, together with your device type, language, time zone (a rough sign of region) and the website you came from. We never record names, nicknames, answers, game PINs or text you type. If you accept analytics, we also store a random visitor ID on your device so we can count returning visitors, and we use Google Analytics. If you decline, only anonymous counts without any visitor ID are kept. You can change your choice any time with “Cookie settings” in the footer.</li><li><b>Technical data</b>: like all websites, the services we rely on may process your IP address and basic device information to deliver the site and keep it secure.</li></ul><p>Files you pick for the lucky draw wheel (Excel, CSV and images) are read inside your browser and are not uploaded to our servers.</p>'],
     ["3. How we use information",'<ul><li>To run Quizan: log you in, save your quizzes, and run live games.</li><li>To provide AI features and keep them fair with usage limits.</li><li>To keep the service secure and prevent abuse.</li><li>To respond to messages you send us.</li><li>To meet legal obligations.</li></ul><p>We do not sell personal information and we do not use it for advertising.</p>'],
-    ["4. Services we use",'<p>We rely on trusted providers to run Quizan. They process data on our behalf or, for content you choose to load, in connection with your use:</p><ul><li><b>Supabase</b>: login, database, real-time messaging and server functions.</li><li><b>GitHub Pages</b>: website hosting.</li><li><b>Google Fonts and jsDelivr</b>: fonts and code libraries loaded when you visit.</li><li><b>Unsplash</b>: background photos. A host’s browser requests them, and photographers are credited on screen.</li><li><b>Audius</b>: music streamed to the devices of hosts and players who have music turned on.</li><li><b>AI provider (Groq)</b>: generates quiz questions and ideas from what you submit.</li><li><b>Google</b>: sign-in, only if you choose it.</li></ul><p>These providers have their own privacy policies, and their servers may be in other countries.</p>'],
+    ["4. Services we use",'<p>We rely on trusted providers to run Quizan. They process data on our behalf or, for content you choose to load, in connection with your use:</p><ul><li><b>Supabase</b>: login, database, real-time messaging and server functions.</li><li><b>GitHub Pages</b>: website hosting.</li><li><b>Google Fonts and jsDelivr</b>: fonts and code libraries loaded when you visit.</li><li><b>Unsplash</b>: background photos. A host’s browser requests them, and photographers are credited on screen.</li><li><b>Audius</b>: music streamed to the devices of hosts and players who have music turned on.</li><li><b>AI provider (Groq)</b>: generates quiz questions and ideas from what you submit.</li><li><b>Google</b>: sign-in, only if you choose it.</li><li><b>Google Analytics</b>: usage statistics, only if you accept analytics.</li></ul><p>These providers have their own privacy policies, and their servers may be in other countries.</p>'],
     ["5. Children and classrooms",'<p>Hosts need an account; players do not. Accounts are intended for adults and for users who are old enough to consent to online services where they live (at least 13). Quizan is not directed at children under 13, and we do not knowingly collect personal information from them.</p><p>Teachers and other hosts who use Quizan with students are responsible for having any permissions required by their school or local law. We ask players not to enter real full names or other personal details as nicknames. If you believe a child has given us personal information, contact us and we will delete it.</p>'],
     ["6. How long we keep information",'<p>Account details and saved quizzes are kept until you delete them or ask us to delete your account. Usage records for AI limits are kept while your account exists. Live game data is not stored by us after the game ends. Data on your device stays until you clear it.</p>'],
-    ["7. Your choices and rights",'<p>Depending on where you live, you may have the right to access, correct, delete or export your personal information, to object to or restrict certain uses, and to complain to your local data protection authority. You can edit your name and avatar in your profile, delete saved quizzes at any time, and contact us at '+em+' to exercise your rights or to delete your account. We will respond within a reasonable time and as the law requires.</p>'],
+    ["7. Your choices and rights",'<p>Depending on where you live, you may have the right to access, correct, delete or export your personal information, to object to or restrict certain uses, and to complain to your local data protection authority. You can edit your name and avatar in your profile, delete saved quizzes at any time, and contact us at '+em+' to exercise your rights or to delete your account. We will respond within a reasonable time and as the law requires. You can withdraw your analytics consent at any time with “Cookie settings” in the footer.</p>'],
     ["8. Security",'<p>We use reputable providers and encrypted connections, and we limit access to account data. No online service is completely secure, so please use a strong, unique password.</p>'],
     ["9. International transfers",'<p>Our providers may process information in countries other than yours. Where required, we rely on appropriate safeguards for these transfers.</p>'],
-    ["10. Changes to this policy",'<p>We may update this policy as Quizan grows, for example if we add paid plans or analytics. We will change the date at the top and, for significant changes, tell you in the service.</p>'],
+    ["10. Changes to this policy",'<p>We may update this policy as Quizan grows, for example if we add paid plans or new analytics tools. We will change the date at the top and, for significant changes, tell you in the service.</p>'],
     ["11. Contact",'<p>Questions about privacy? Email '+em+' or visit our <a href="#contact">Contact page</a>. Governing country: '+ph(SITE.country)+'.</p>']
   ]);
 }
@@ -916,11 +930,11 @@ function termsPage(){
     ["11. Contact",'<p>Questions about these terms? Email '+em+'.</p>']
   ]);
 }
-var PAGES={about:aboutPage,contact:contactPage,privacy:privacyPage,terms:termsPage},curPage=null;
+var PAGES={about:aboutPage,contact:contactPage,privacy:privacyPage,terms:termsPage,admin:adminPage},curPage=null;
 function route(){
   var h=location.hash.replace("#","");
   if(!PAGES[h])return false;
-  curPage=null;leave();PAGES[h]();curPage=h;window.scrollTo(0,0);return true;
+  curPage=null;leave();PAGES[h]();curPage=h;window.scrollTo(0,0);if(h!=="admin")track("view",null,h);return true;
 }
 window.addEventListener("hashchange",function(){
   if(H||P)return;
@@ -1203,7 +1217,7 @@ var ACTS=[
 ];
 function home(){
   leave();authOpen=false;
-  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div><button class="ghost" onclick="arcade()">🎮<span class="hs"> Arcade</span></button>'+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
+  var nav='<nav class="nav"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="grow"></div><button class="ghost" onclick="arcade()">🎮<span class="hs"> Arcade</span></button>'+(isAdmin?'<button class="ghost" onclick="location.hash=\'admin\'">📊<span class="hs"> Admin</span></button>':'')+(user?'<button class="ghost" onclick="library()">My quizzes</button><button class="ghost" onclick="profileScreen()">'+(avOf(user)||"🙂")+' Profile</button><button class="ghost" onclick="logout()">Log out</button>':'<button class="ghost" onclick="signInScreen()">Log in</button><button onclick="signUpScreen()">Sign up</button>')+'</nav>';
   var acts=cards(ACTS),games=cards(GAMES);
   var steps=[["1. Create","Build a quiz or ask a question in under a minute."],["2. Share","Show the PIN or QR code. Players join from any phone."],["3. Play live","Watch answers and scores update in real time."]].map(function(x){return `<div class="act"><h3>${x[0]}</h3><p>${x[1]}</p></div>`}).join("");
   var feats=[["🎨","Eight themes","From corporate to ocean, with matching photo backgrounds."],["🎵","Background music","Pick tracks from Audius or use the built-in loop."],["🦊","Avatars","Players choose a profile picture. No account needed."]].map(function(x){return `<div class="act"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p></div>`}).join("");
@@ -1430,7 +1444,7 @@ async function saveProfile(){
   if(r.error){document.getElementById("err").textContent=r.error.message;return}
   user=r.data.user;home();
 }
-async function logout(){await sb.auth.signOut();user=null;await loadQuizzes();home()}
+async function logout(){await sb.auth.signOut();user=null;isAdmin=false;await loadQuizzes();home()}
 
 /* ---------- solo play ---------- */
 function quitSolo(){if(confirm("Quit this quiz? Your progress will be lost."))library()}
@@ -1654,6 +1668,90 @@ function pAns(k){
   app.innerHTML=header()+'<div class="card center"><h2>Answer locked in</h2><p class="sub">Waiting for the others…</p></div>';
 }
 
+/* ---------- analytics (first-party + optional Google Analytics) ---------- */
+var GA_ID="";   /* paste your Google Analytics 4 Measurement ID here, like G-XXXXXXXXXX */
+var CONSENT=null,SID=Math.random().toString(36).slice(2,12),isAdmin=false,TZ="";
+try{CONSENT=localStorage.getItem("quizan.consent");TZ=(Intl.DateTimeFormat().resolvedOptions().timeZone||"").slice(0,40)}catch(e){}
+function vidGet(){
+  if(CONSENT!=="yes")return null;
+  try{var v=localStorage.getItem("quizan.vid");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("quizan.vid",v)}return v}catch(e){return null}
+}
+function devOf(){var w=innerWidth;return w<600?"phone":w<1024?"tablet":w<1800?"desktop":"large"}
+function refDom(){try{var h=document.referrer?new URL(document.referrer).hostname:"";return h&&h!==location.hostname?h.slice(0,80):""}catch(e){return ""}}
+function gaLoad(){
+  if(!GA_ID||window.__ga)return;window.__ga=1;
+  var sc=document.createElement("script");sc.async=true;sc.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(GA_ID);document.head.appendChild(sc);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag("js",new Date());gtag("config",GA_ID,{send_page_view:false});
+}
+function track(ev,props,screen){
+  try{
+    if(isAdmin)return;
+    if(location.protocol==="file:"&&!window.__tt)return;
+    if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.__tt)return;
+    if(sb)sb.from("analytics_events").insert({event:String(ev).slice(0,40),screen:screen?String(screen).slice(0,40):null,vid:vidGet(),sid:SID,device:devOf(),ref:refDom(),tz:TZ,lang:(navigator.language||"").slice(0,12),props:props||null}).then(function(){},function(){});
+    if(CONSENT==="yes"&&window.gtag){
+      if(ev==="view")gtag("event","page_view",{page_title:screen,page_location:location.origin+location.pathname+"#"+screen});
+      else gtag("event",ev,props||{});
+    }
+  }catch(e){}
+}
+function consentBar(){
+  if(CONSENT||document.getElementById("cb"))return;
+  var d=document.createElement("div");d.id="cb";
+  d.innerHTML='<p>We use privacy-friendly analytics to see how Quizan is used and to improve it. If you accept, we also use Google Analytics and an anonymous visitor ID stored on your device. We never collect names, answers or game PINs. <a href="#privacy">Learn more</a></p><div class="row"><button class="ghost" onclick="consent(\'no\')">Decline</button><button onclick="consent(\'yes\')">Accept</button></div>';
+  document.body.appendChild(d);document.body.classList.add("hascb");
+}
+function consent(v){
+  CONSENT=v;try{localStorage.setItem("quizan.consent",v)}catch(e){}
+  var d=document.getElementById("cb");if(d)d.remove();document.body.classList.remove("hascb");
+  if(v==="yes")gaLoad();else{try{localStorage.removeItem("quizan.vid")}catch(e){}}
+  track("consent",{v:v});
+}
+function consentReset(){CONSENT=null;try{localStorage.removeItem("quizan.consent")}catch(e){}consentBar()}
+function hook(n,fn){var f=window[n];if(typeof f!=="function")return;window[n]=function(){var r=f.apply(this,arguments);try{fn.apply(null,arguments)}catch(e){}return r}}
+[["home","home"],["library","my_quizzes"],["arcade","arcade"],["signInScreen","login"],["signUpScreen","signup"],["wcSetup","wordcloud_setup"],["wheelScreen","wheel"],["snakeGame","snake"],["sudokuGame","sudoku"],["wordMatch","wordmatch"],["newQuiz","quiz_builder"],["joinScreen","join"]].forEach(function(p){hook(p[0],function(){track("view",null,p[1])})});
+hook("hostLive",function(){track("host_quiz",{questions:H&&H.z?H.z.questions.length:0})});
+hook("hostWC",function(){if(H&&H.kind==="wc")track("host_wordcloud")});
+hook("goJoin",function(){track("join_game")});
+hook("hostEnd",function(){track("quiz_finished",{players:H?H.players.length:0})});
+hook("saveQuiz",function(){track("quiz_saved")});
+hook("wSpin",function(){track("wheel_spin")});
+hook("wmStart",function(t){track("wordmatch_start",{topic:t&&t.id})});
+hook("sdNew",function(d){track("sudoku_start",{level:d})});
+hook("sdWin",function(){track("sudoku_win")});
+hook("snOver",function(){track("snake_over",{letters:SN?SN.eaten:0})});
+hook("aiCall",function(b){track("ai_request",{mode:b&&b.mode})});
+async function adminCheck(){isAdmin=false;if(!user||!sb)return;try{var r=await sb.rpc("is_admin");isAdmin=r.data===true}catch(e){}}
+function adminPage(){
+  app.innerHTML=header()+'<div id="adm"><h2 style="margin:10px 0">Analytics dashboard</h2><p class="sub">Loading…</p></div>'+footer();
+  app.style.maxWidth="65rem";
+  var box=document.getElementById("adm");
+  if(!sb){box.innerHTML+='<p>The account library could not load.</p>';return}
+  if(!user){box.innerHTML='<h2>Analytics dashboard</h2><p class="sub">Log in with your admin account to see the numbers.</p><button onclick="window.__goAdmin=true;signInScreen()">Log in</button>';return}
+  adminCheck().then(function(){
+    if(!isAdmin){box.innerHTML='<h2>Analytics dashboard</h2><p class="sub">This account is not an admin yet. Run the admin line from analytics-setup.sql in Supabase with your email, then reload.</p>';return}
+    adminLoad(30);
+  });
+}
+async function adminLoad(days){
+  var box=document.getElementById("adm");if(!box)return;
+  var r=await sb.rpc("admin_stats",{p_days:days});
+  if(r.error){box.innerHTML='<h2>Analytics dashboard</h2><p class="sub">Could not load the numbers: '+esc(r.error.message)+'. Make sure analytics-setup.sql was run.</p>';return}
+  var d=r.data;
+  function K(n,l){return '<div class="kp"><b>'+n+'</b><span>'+l+'</span></div>'}
+  function L(a){var m=Math.max.apply(null,(a||[]).map(function(x){return x.n}).concat([1]));return (a&&a.length)?a.map(function(x){return '<div class="ar"><i style="width:'+(x.n/m*100)+'%"></i><span>'+esc(x.name||"(none)")+'</span><b>'+x.n+'</b></div>'}).join(""):'<p class="sub">No data yet.</p>'}
+  var mx=Math.max.apply(null,d.daily.map(function(x){return x.views}).concat([1]));
+  var bars=d.daily.map(function(x){return '<div class="bar2" title="'+x.d+': '+x.views+' views, '+x.sessions+' visits"><i style="height:'+Math.max(2,x.views/mx*100)+'%"></i></div>'}).join("");
+  var dec=d.consent_yes+d.consent_no,rate=dec?Math.round(d.consent_yes/dec*100)+"%":"-";
+  box.innerHTML='<div class="row" style="margin:10px 0"><h2 class="grow" style="margin:0">Analytics dashboard</h2>'+[7,30,90].map(function(n){return '<button class="ghost'+(n===days?' on':'')+'" onclick="adminLoad('+n+')">'+n+' days</button>'}).join("")+'</div>'+
+  '<div class="kps">'+K(d.visitors,"Visitors (accepted analytics)")+K(d.sessions,"Visits")+K(d.pageviews,"Screen views")+K(d.signups,"New accounts")+K(d.accounts,"Total accounts")+K(d.quizzes,"Saved quizzes")+K(d.ai_requests,"AI requests")+K(rate,"Accepted analytics")+'</div>'+
+  '<div class="card"><h3 style="margin:0 0 .6rem">Screen views per day</h3><div class="trend">'+(bars||'<p class="sub">No data yet.</p>')+'</div></div>'+
+  '<div class="cols"><div class="card"><h3 style="margin:0 0 .5rem">Top screens</h3>'+L(d.screens)+'</div><div class="card"><h3 style="margin:0 0 .5rem">Activity</h3>'+L(d.actions)+'</div><div class="card"><h3 style="margin:0 0 .5rem">Devices</h3>'+L(d.devices)+'</div><div class="card"><h3 style="margin:0 0 .5rem">Where visits come from</h3>'+L(d.refs)+'</div><div class="card"><h3 style="margin:0 0 .5rem">Time zones</h3>'+L(d.regions)+'</div></div>'+footer();
+}
+if(CONSENT==="yes")gaLoad();
+if(!new URLSearchParams(location.search).get("pin"))consentBar();
+
 var pinParam=new URLSearchParams(location.search).get("pin");
 if(pinParam)joinScreen();else if(!route())app.innerHTML=header()+'<p class="sub">Loading…</p>';
 if(sb){
@@ -1661,10 +1759,10 @@ if(sb){
     setTimeout(async function(){
       var nu=session?session.user:null,changed=(nu&&nu.id)!==(user&&user.id);
       user=nu;
-      if(changed||booting)await loadQuizzes();
+      if(changed||booting){await loadQuizzes();await adminCheck()}
       if(ev==="PASSWORD_RECOVERY"||(booting&&isRecovery)){booting=false;if(!document.getElementById("rp1"))recoveryScreen();return}
       if(booting){booting=false;if(!pinParam&&!curPage)home()}
-      else if(changed&&authOpen)home();
+      else if(changed&&authOpen){if(window.__goAdmin){window.__goAdmin=false;location.hash="#admin"}else home()}
     },0);
   });
   setTimeout(function(){if(booting){booting=false;if(!pinParam&&!curPage)home()}},5000);
