@@ -243,6 +243,16 @@ details.dtl>summary{cursor:pointer;font-weight:800;padding:.6rem .2rem}
 body.arcade main{padding-bottom:1rem}
 @media(max-height:800px){.sdwrap{gap:.5rem}}
 @media(max-width:520px) and (max-height:720px){#sdb{width:min(100%,32rem,max(12rem,calc(100dvh - 28rem)))}.sdpad button{padding:.25rem 0}}
+.wmhead{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.7rem 0 .3rem;font-weight:800;color:#d9c25a;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.wmgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.35rem,1.2vh,.7rem) 1rem}
+.arcade button.wmtile{min-height:clamp(2.6rem,8vh,4.6rem);padding:.35rem .5rem;border:2px solid #ffd400;background:#000;color:#ffd400;border-radius:.6rem;font-weight:800;font-size:clamp(.85rem,min(2.4vw,2.8vh),1.3rem);overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.arcade button.wmtile.sel{background:#ffd400;color:#000}
+.arcade button.wmtile.ok{border-color:#2fd27f;color:#2fd27f;background:rgba(47,210,127,.12);opacity:.8;cursor:default}
+.arcade button.wmtile.bad{border-color:#ff5a5a;background:rgba(255,90,90,.2);color:#ffa0a0;animation:wmshake .3s}
+@keyframes wmshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.wmtopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem;margin-top:.8rem}
+.arcade button.wmt{display:flex;flex-direction:column;gap:.2rem;align-items:center;padding:.6rem .4rem;font-size:.9rem;text-align:center}
+@media(max-width:520px) and (max-height:720px){.arcade button.wmtile{min-height:2.3rem;padding:.2rem .35rem;font-size:.85rem}.wmgrid{gap:.3rem .6rem}.wmhead{margin:.4rem 0 .2rem}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -288,7 +298,7 @@ function randAv(){return AV[Math.floor(Math.random()*AV.length)]}
 function avGrid(){return '<div class="avs">'+AV.map(function(a,i){return '<button type="button" class="av'+(a===curAv?' sel':'')+'" aria-label="Avatar '+(i+1)+'" onclick="pickAv('+i+')">'+a+'</button>'}).join("")+'</div>'}
 function pickAv(i){curAv=AV[i];document.querySelectorAll(".av").forEach(function(b,j){b.classList.toggle("sel",j===i)})}
 function header(){app.style.maxWidth="";return '<div class="row"><div class="logo" onclick="home()">Quiz<i>an</i></div><div class="row" style="margin-left:auto;gap:0.375rem"><button class="ghost'+(muteMusic?' off':'')+'" id="mu" onclick="toggleMusic()" aria-label="Toggle music" title="Music">🎵</button><button class="ghost" id="mb" onclick="toggleMute()" aria-label="Toggle sound effects" title="Sound effects">'+(muted?"🔇":"🔊")+'</button></div></div>'}
-function leave(){musicStop();document.body.classList.remove("arcade");snStop();sdStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
+function leave(){musicStop();document.body.classList.remove("arcade");snStop();sdStop();wmStop();if(curPage){curPage=null;if(PAGES[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search)}clearInterval(timer);if(ch&&sb){try{sb.removeChannel(ch)}catch(e){}}ch=null;H=null;P=null;TRK=null;showCredit();applyTheme("fun",null)}
 
 /* ---------- themes ---------- */
 var THEMES={
@@ -696,6 +706,7 @@ function closeWin(){
 var GAMES=[
 {i:"🐍",n:"Alphabet Snake",d:"Eat every letter from A to Z, then start again at A.",b:"Play",f:"snakeGame()"},
 {i:"🔢",n:"Sudoku",d:"Fill the grid so every row, column and box has 1 to 9.",b:"Play",f:"sudokuGame()"},
+{i:"🔤",n:"Word match",d:"Match words with their partners. Random topics, or choose your own.",b:"Play",f:"wordMatch()"},
 {i:"🧠",n:"Memory match",d:"Flip cards and find the pairs."},
 {i:"⚡",n:"Reaction rush",d:"Tap as fast as you can."}
 ];
@@ -1076,6 +1087,110 @@ function sdHint(){
   sdSnap();SD.sel=i;SD.val[i]=SD.sol[i];SD.notes[i]=0;SD.hints++;SD.msg="Hint used ("+SD.hints+").";
   if(SD.val.every(function(v,k){return v===SD.sol[k]}))sdWin();
   sdRender();
+}
+
+
+/* ---------- word match ---------- */
+var WMT=[
+{id:"babies",n:"Animal babies",i:"🐣",a:"Animal",b:"Baby",p:[["Cat","Kitten"],["Dog","Puppy"],["Cow","Calf"],["Horse","Foal"],["Sheep","Lamb"],["Goat","Kid"],["Duck","Duckling"],["Frog","Tadpole"],["Kangaroo","Joey"],["Swan","Cygnet"],["Bear","Cub"],["Deer","Fawn"],["Goose","Gosling"],["Pig","Piglet"]]},
+{id:"capitals",n:"Countries and capitals",i:"🌍",a:"Country",b:"Capital",p:[["France","Paris"],["Japan","Tokyo"],["Italy","Rome"],["Egypt","Cairo"],["Canada","Ottawa"],["Brazil","Brasília"],["Australia","Canberra"],["India","New Delhi"],["Kenya","Nairobi"],["Spain","Madrid"],["Germany","Berlin"],["Argentina","Buenos Aires"],["Maldives","Malé"],["Turkey","Ankara"],["Thailand","Bangkok"]]},
+{id:"opposites",n:"Opposites",i:"↔️",a:"Word",b:"Opposite",p:[["Hot","Cold"],["Up","Down"],["Big","Small"],["Fast","Slow"],["Happy","Sad"],["Early","Late"],["Hard","Soft"],["Heavy","Light"],["Open","Closed"],["Rich","Poor"],["Strong","Weak"],["Brave","Cowardly"],["Ancient","Modern"],["Generous","Selfish"]]},
+{id:"elements",n:"Chemical symbols",i:"⚗️",a:"Element",b:"Symbol",p:[["Hydrogen","H"],["Oxygen","O"],["Gold","Au"],["Silver","Ag"],["Iron","Fe"],["Sodium","Na"],["Carbon","C"],["Helium","He"],["Copper","Cu"],["Lead","Pb"],["Potassium","K"],["Calcium","Ca"],["Nitrogen","N"]]},
+{id:"scientists",n:"Scientists",i:"🔬",a:"Scientist",b:"Known for",p:[["Newton","Gravity"],["Darwin","Evolution"],["Curie","Radioactivity"],["Fleming","Penicillin"],["Pasteur","Pasteurization"],["Mendel","Genetics"],["Copernicus","Sun-centered system"],["Archimedes","Buoyancy"],["Pythagoras","Right triangles"],["Hooke","Naming cells"],["Einstein","Relativity"]]},
+{id:"organs",n:"Body parts",i:"🫀",a:"Part",b:"Job",p:[["Heart","Pumps blood"],["Lungs","Breathe air"],["Brain","Controls the body"],["Stomach","Digests food"],["Kidneys","Filter blood"],["Liver","Processes nutrients"],["Skin","Protects the body"],["Eyes","See"],["Bones","Support the body"],["Muscles","Move the body"]]},
+{id:"currency",n:"Currencies",i:"💱",a:"Country",b:"Currency",p:[["Japan","Yen"],["United Kingdom","Pound"],["USA","Dollar"],["India","Rupee"],["Maldives","Rufiyaa"],["Switzerland","Franc"],["Mexico","Peso"],["Russia","Ruble"],["South Korea","Won"],["Brazil","Real"],["Turkey","Lira"],["Thailand","Baht"]]},
+{id:"planets",n:"Planets",i:"🪐",a:"Planet",b:"Fact",p:[["Mercury","Closest to the Sun"],["Venus","Hottest planet"],["Earth","Home to life"],["Mars","The Red Planet"],["Jupiter","Largest planet"],["Saturn","Famous rings"],["Uranus","Tilts on its side"],["Neptune","Farthest planet"]]},
+{id:"landmarks",n:"Landmarks",i:"🗼",a:"Landmark",b:"Country",p:[["Eiffel Tower","France"],["Taj Mahal","India"],["Colosseum","Italy"],["Pyramids of Giza","Egypt"],["Big Ben","United Kingdom"],["Statue of Liberty","USA"],["Machu Picchu","Peru"],["Great Wall","China"],["Christ the Redeemer","Brazil"],["Sydney Opera House","Australia"],["Petra","Jordan"],["Angkor Wat","Cambodia"]]},
+{id:"shapes",n:"Shapes",i:"🔷",a:"Shape",b:"Sides",p:[["Triangle","3"],["Square","4"],["Pentagon","5"],["Hexagon","6"],["Heptagon","7"],["Octagon","8"],["Nonagon","9"],["Decagon","10"]]},
+{id:"languages",n:"Languages",i:"🗣️",a:"Language",b:"Country",p:[["Portuguese","Brazil"],["Dutch","Netherlands"],["Swahili","Kenya"],["Hindi","India"],["Greek","Greece"],["Thai","Thailand"],["Dhivehi","Maldives"],["Japanese","Japan"],["Turkish","Turkey"],["Polish","Poland"],["Vietnamese","Vietnam"]]},
+{id:"sounds",n:"Animal sounds",i:"🐮",a:"Animal",b:"Sound",p:[["Dog","Bark"],["Cat","Meow"],["Cow","Moo"],["Sheep","Baa"],["Lion","Roar"],["Duck","Quack"],["Horse","Neigh"],["Owl","Hoot"],["Frog","Croak"],["Bee","Buzz"],["Snake","Hiss"],["Pig","Oink"]]}
+];
+var WM=null,WMI=null;
+function wmStop(){clearInterval(WMI);WMI=null}
+function wmBest(id){try{return +(localStorage.getItem("quizan.wm."+id)||0)}catch(e){return 0}}
+function wordMatch(){
+  leave();document.body.classList.add("arcade");
+  app.innerHTML=header()+'<div class="row" style="margin:10px 0 4px"><h2 class="grow" style="color:#ffd400;margin:0">Word Match</h2><button class="ghost" onclick="arcade()">Arcade</button></div><p class="sub snp" style="margin:0 0 10px">Match each word with its partner. Play a random topic, pick one yourself, or ask the AI for any topic you can think of.</p>'+
+  '<div class="card center" style="padding:12px"><div class="row" style="justify-content:center"><button onclick="wmStart(WMT[rnd(WMT.length)])">🎲 Random topic</button><button class="ghost" onclick="wmAI(true)">🤖 AI surprise</button></div>'+
+  '<div class="row" style="margin-top:.7rem"><input type="text" id="wmq" class="grow" maxlength="60" placeholder="Or type any topic, e.g. Harry Potter houses"><button class="ghost" onclick="wmAI(false)">Generate with AI</button></div><p id="wmmsg" class="small" style="color:#ffd400;min-height:1.4em;margin:.5rem 0 0"></p>'+
+  '<div class="wmtopics">'+WMT.map(function(t,i){return '<button class="ghost wmt" onclick="wmStart(WMT['+i+'])"><span style="font-size:1.6rem">'+t.i+'</span><b>'+esc(t.n)+'</b></button>'}).join("")+'</div></div>';
+  app.style.maxWidth="47.5rem";
+  document.getElementById("wmq").addEventListener("keydown",function(e){if(e.key==="Enter")wmAI(false)});
+}
+async function wmAI(random){
+  var m=document.getElementById("wmmsg"),q=random?"":document.getElementById("wmq").value.trim();
+  if(!random&&!q){m.textContent="Type a topic first, or tap AI surprise.";return}
+  m.textContent="Asking the AI… this takes a few seconds.";
+  var d=await aiCall({mode:"pairs",topic:q});
+  if(d.error){m.textContent=d.error;return}
+  wmStart({id:"ai",n:d.topic,i:"🤖",a:d.left,b:d.right,p:d.pairs});
+}
+function wmStart(t){
+  wmStop();
+  var pool=sdShuffle(t.p.map(function(x){return x.slice()})),n=Math.max(1,Math.min(3,Math.floor(pool.length/6))),rounds=[];
+  for(var r=0;r<n;r++)rounds.push(pool.slice(r*6,r*6+6));
+  WM={t:t,rounds:rounds,r:0,score:0,mist:0,sel:null,flash:null,lock:false,done:{},over:false,rs:0,rt:0};
+  document.body.classList.add("arcade");
+  app.innerHTML=header()+'<div class="row" style="margin:10px 0 4px"><h2 class="grow" style="color:#ffd400;margin:0">'+esc(t.i+" "+t.n)+'</h2><button class="ghost" onclick="wordMatch()">Topics</button><button class="ghost" onclick="arcade()">Arcade</button></div>'+
+  '<div class="card center" style="padding:12px"><div class="row" style="justify-content:center"><span class="chip sn">Round <b id="wmr"></b></span><span class="chip sn">Score <b id="wms"></b></span><span class="chip sn">Mistakes <b id="wmx"></b></span><span class="chip sn">Time <b id="wmtm"></b></span></div>'+
+  '<div class="wmhead"><span>'+esc(t.a)+'</span><span>'+esc(t.b)+'</span></div><div class="wmgrid" id="wmg"></div><p id="wmm" class="small" style="color:#ffd400;min-height:1.6em;margin:.6rem 0 0"></p></div>';
+  app.style.maxWidth="47.5rem";
+  wmRound();
+  WMI=setInterval(function(){if(WM&&!WM.over&&!WM.lock0){WM.rt=Math.floor((Date.now()-WM.rs)/1000);var e=document.getElementById("wmtm");if(e)e.textContent=WM.rt+"s"}},500);
+}
+function wmRound(){
+  var n=WM.rounds[WM.r].length;
+  WM.done={};WM.sel=null;WM.flash=null;WM.lock=false;WM.rs=Date.now();WM.rt=0;WM.rm=0;
+  var ids=[];for(var i=0;i<n;i++)ids.push(i);
+  WM.L=sdShuffle(ids.slice());WM.R=sdShuffle(ids.slice());
+  var m=document.getElementById("wmm");if(m)m.innerHTML="";
+  wmDraw();
+}
+function wmDraw(){
+  var rd=WM.rounds[WM.r],g=document.getElementById("wmg");if(!g)return;
+  function tile(side,k){
+    var cl="wmtile ghost";
+    if(WM.done[k])cl+=" ok";
+    else if(WM.flash&&((WM.flash[0].side===side&&WM.flash[0].k===k)||(WM.flash[1].side===side&&WM.flash[1].k===k)))cl+=" bad";
+    else if(WM.sel&&WM.sel.side===side&&WM.sel.k===k)cl+=" sel";
+    return '<button class="'+cl+'" onclick="wmPick(\''+side+'\','+k+')"'+(WM.done[k]?" disabled":"")+'>'+esc(rd[k][side==="l"?0:1])+"</button>";
+  }
+  var h="";
+  for(var i=0;i<WM.L.length;i++)h+=tile("l",WM.L[i])+tile("r",WM.R[i]);
+  g.innerHTML=h;
+  document.getElementById("wmr").textContent=(WM.r+1)+"/"+WM.rounds.length;
+  document.getElementById("wms").textContent=WM.score;
+  document.getElementById("wmx").textContent=WM.mist;
+  document.getElementById("wmtm").textContent=WM.rt+"s";
+}
+function wmPick(side,k){
+  if(!WM||WM.over||WM.lock||WM.done[k])return;
+  if(!WM.sel||WM.sel.side===side){WM.sel={side:side,k:k};wmDraw();return}
+  var a=WM.sel,b={side:side,k:k};
+  if(a.k===k){
+    WM.done[k]=1;WM.sel=null;WM.score+=100;tone([[780,0,.06],[1040,.05,.07]]);
+    if(Object.keys(WM.done).length===WM.rounds[WM.r].length)return wmRoundDone();
+    wmDraw();
+  }else{
+    WM.mist++;WM.rm++;WM.score=Math.max(0,WM.score-25);WM.flash=[a,b];WM.lock=true;tone(SND.bad);wmDraw();
+    setTimeout(function(){if(!WM)return;WM.flash=null;WM.sel=null;WM.lock=false;wmDraw()},550);
+  }
+}
+function wmRoundDone(){
+  var secs=Math.floor((Date.now()-WM.rs)/1000),bonus=Math.max(0,40-secs)*2;
+  WM.score+=bonus;WM.lock=true;wmDraw();
+  var m=document.getElementById("wmm"),last=WM.r===WM.rounds.length-1;
+  tone(SND.ok);
+  if(!last){
+    m.textContent="Round complete! +"+bonus+" time bonus.";
+    setTimeout(function(){if(WM&&!WM.over&&WM.lock){WM.r++;wmRound()}},1500);
+    return;
+  }
+  WM.over=true;wmStop();
+  var best=wmBest(WM.t.id),nb=WM.score>best;
+  if(nb){try{localStorage.setItem("quizan.wm."+WM.t.id,String(WM.score))}catch(e){}}
+  tone(SND.win);confetti();
+  m.innerHTML="All matched! Score <b>"+WM.score+"</b> with "+WM.mist+" mistakes."+(nb?" New best!":" Best: "+best+".")+' <button class="ghost" onclick="wmStart(WM.t)">Play again</button> <button class="ghost" onclick="wordMatch()">New topic</button>';
 }
 
 /* ---------- landing page ---------- */
